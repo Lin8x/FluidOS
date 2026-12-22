@@ -1,0 +1,166 @@
+/* FluidOS 0.1: run the shell full screen instead of inside the mockup's device frame. */
+html.kiosk, html.kiosk body { background:#000; overflow:hidden; }
+html.kiosk header.bar, html.kiosk .tips { display:none; }
+html.kiosk .wrap { grid-template-columns:1fr; height:100vh; }
+html.kiosk .stage { padding:0; min-height:0; height:100vh; }
+html.kiosk .frame { box-shadow:none; }
+html.kiosk.f-native .frame { border-radius:0 !important; }
+
+/* Real terminal */
+.fterm { position:absolute; inset:0; background:#101014; padding:8px 4px 4px 10px; box-sizing:border-box; }
+.fterm .xterm { height:100%; }
+.host[data-app="terminal"] { position:relative; }
+.fterm .fnote { color:#9b9ba3; font:13px/1.4 Inter,sans-serif; padding:1em; }
+
+/* Power menu and the form switcher hint */
+.fpow { position:fixed; inset:0; z-index:99999; display:grid; place-items:center; background:#0007; font-family:Inter,system-ui,sans-serif; }
+.fpow > div { background:#1c1c1ef2; color:#f5f5f7; border-radius:22px; padding:18px; min-width:280px; box-shadow:0 20px 60px #0009; display:grid; gap:8px; }
+.fpow b { font-size:17px; margin:2px 6px 6px; }
+.fpow button { font:500 15px Inter,system-ui,sans-serif; border:0; border-radius:12px; padding:12px 14px; text-align:left; background:#2c2c2e; color:inherit; cursor:pointer; }
+.fpow button:hover { background:#3a3a3c; }
+.fpow button.cancel { background:transparent; text-align:center; color:#9b9ba3; }
+.fhint { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:99998; background:#1c1c1ee6; color:#fff; font:500 14px Inter,system-ui,sans-serif; padding:10px 16px; border-radius:14px; pointer-events:none; }
+
+/* ---------- desktop session modes ---------- */
+/* Real app icons from the icon theme */
+.ico.img { background:transparent !important; box-shadow:none !important; display:inline-grid; place-items:center; }
+.ico.img img { width:100%; height:100%; object-fit:contain; display:block; }
+
+/* Panel: bars, dock and pop-ups over the real windows; everything else is see-through */
+html.mode-panel, html.mode-panel body, html.mode-panel .stage, html.mode-panel .frame, html.mode-panel .wrap { background:transparent !important; }
+html.mode-panel:not(.locked) .dev { background:transparent !important; }
+html.mode-panel .desk, html.mode-panel .wsw, html.mode-panel .dbar [data-act="ovw"] { display:none !important; }
+
+/* Background: wallpaper, desktop icons and widgets only */
+html.mode-background .dbar, html.mode-background .ddock { display:none !important; }
+
+/* App window: one app filling a real window; the window manager draws the title bar */
+html.mode-app .dbar, html.mode-app .ddock, html.mode-app .dicons, html.mode-app .dwl, html.mode-app .win > .tb { display:none !important; }
+html.mode-app .dev { background:var(--grp) !important; }
+html.mode-app .win { left:0 !important; top:0 !important; width:100% !important; height:100% !important; border-radius:0 !important; box-shadow:none !important; border:0 !important; }
+/* Pop-ups in the panel float over real windows, which a backdrop blur can't reach: make the glass nearly opaque */
+html.mode-panel .dev { --glass:#f6f6f9f2; --glass2:#f4f4f7fa; }
+html.mode-panel .dev[data-theme=dark] { --glass:#1c1c1ef2; --glass2:#2c2c2efa; }
+
+/* ---------- 0.3 ---------- */
+/* Solid surfaces: software rendering has no backdrop blur, so see-through glass let text behind show through */
+html[class*="mode-"] .dev { --glass:#f4f4f7f7; --glass2:#f2f2f5fc; }
+html[class*="mode-"] .dev[data-theme=dark] { --glass:#1c1c1ef7; --glass2:#2c2c2efc; }
+html[class*="mode-"] .ovl:not(.clear) { background:#000000b8; backdrop-filter:none; -webkit-backdrop-filter:none; }
+html[class*="mode-"] .lock .lnk[data-act="pw"], html[class*="mode-"] .lock .fine2, html[class*="mode-"] .lock .fpbtn, html[class*="mode-"] .lk-w { display:none !important; }
+html[class*="mode-"] .pin .pcount:empty { display:none; }
+
+/* Panel on phones and tablets: only the status bar, the gesture bar and pop-ups; apps fill the rest */
+html.mode-panel.touchform .dev > .home, html.mode-panel.touchform .appv, html.mode-panel.touchform .stage-area, html.mode-panel.touchform .mtb { display:none !important; }
+html.mode-panel.touchform.app-top .dev .sb { background:#000; color:#fff; }
+html.mode-panel.touchform.app-top:not(.locked) .dev::after { content:""; position:absolute; left:0; right:0; bottom:0; height:22px; background:#000; z-index:79; pointer-events:none; }
+html.mode-panel.touchform .homebar { bottom:0; height:22px; }
+html.mode-panel.touchform .homebar i { background:#fff; }
+html.mode-panel.touchform .panel { will-change:transform; }
+/* Background on phones and tablets: the Home Screen; the panel draws the bars */
+html.mode-background.touchform .sb, html.mode-background.touchform .homebar, html.mode-background.touchform .navbar, html.mode-background.touchform .backarc { visibility:hidden !important; }
+/* App windows on phones and tablets: the app alone, full screen */
+html.mode-app.touchform .sb, html.mode-app.touchform .homebar, html.mode-app.touchform .navbar, html.mode-app.touchform .backarc,
+html.mode-app.touchform .dev > .home, html.mode-app.touchform .mtb, html.mode-app.touchform .toast ~ .homebar { display:none !important; }
+html.mode-app.touchform .appv { inset:0; animation:none; }
+html.mode-app.touchform .appv .host { padding:0; }
+
+/* Recent apps */
+.fswt { position:fixed; inset:0; z-index:99990; background:#0c0c0ef5; display:flex; flex-direction:column; font-family:Inter,system-ui,sans-serif; animation:fsin .18s ease; }
+@keyframes fsin { from { opacity:0; transform:scale(1.04); } }
+.fswl { flex:1; display:flex; gap:18px; overflow-x:auto; padding:40px 13vw 20px; scroll-snap-type:x mandatory; align-items:center; }
+.fcard { flex:none; width:74vw; max-width:360px; height:70vh; scroll-snap-align:center; display:flex; flex-direction:column; gap:8px; transition:transform .2s, opacity .2s; touch-action:pan-x; }
+.fswt.tab .fcard { width:32vw; max-width:460px; height:56vh; }
+.fcap { display:flex; align-items:center; gap:8px; color:#fff; font-size:14px; }
+.fcap .ico { width:26px; height:26px; font-size:9px; border-radius:7px; flex:none; }
+.fcap b { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fcap button { background:#ffffff26; border:0; border-radius:50%; width:30px; height:30px; color:#fff; display:grid; place-items:center; cursor:pointer; }
+.fcap button svg { width:16px; height:16px; }
+.fshot { flex:1; border-radius:20px; overflow:hidden; background:#2c2c2e; display:grid; place-items:center; color:#aaa; font-size:14px; padding:0; cursor:pointer; }
+.fshot img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
+.fclear { align-self:center; margin:0 0 48px; background:#ffffff26; color:#fff; border:0; border-radius:20px; padding:10px 22px; font:600 15px Inter,system-ui,sans-serif; cursor:pointer; }
+.fempty { color:#ccc; margin:auto; font-size:16px; }
+/* Swipe-up feedback */
+.fgest { position:fixed; inset:0; pointer-events:none; z-index:99980; display:none; }
+.fgest.on { display:block; }
+.fgcard { position:absolute; left:50%; top:calc(var(--up,0px) * .35); bottom:calc(var(--up,0px) * .9); width:calc(100% - var(--up,0px) * .7); transform:translateX(calc(-50% + var(--dx,0px))); border-radius:calc(var(--up,0px) * .15); border:2px solid #ffffffb0; box-shadow:0 0 0 100vmax #0000004d; max-width:100%; }
+.fgest.hold .fgcard { border-color:var(--acc,#0a84ff); }
+.fgpill { position:absolute; left:50%; bottom:calc(8px + var(--up,0px)); width:120px; height:5px; border-radius:3px; background:#fff; transform:translateX(calc(-50% + var(--dx,0px))); }
+
+/* Store, Settings and Notes views */
+.host > .fview { flex:1; min-height:0; overflow:auto; color:var(--fg); background:var(--grp); position:relative; }
+.fstore .scr { padding:0 1em 1em; }
+.fstore .sfield[hidden] { display:none; }
+.fsi { display:flex; gap:.8em; align-items:center; padding:.65em 0; box-shadow:inset 0 -1px 0 var(--sep); min-width:0; }
+.fsi .t { flex:1; min-width:0; display:flex; flex-direction:column; gap:.2em; }
+.fsi .t small { color:var(--fg2); font-size:.82em; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.fsi .t .chip { align-self:flex-start; }
+.fsi.wide .t small.v { -webkit-line-clamp:3; }
+.fsic { width:3em; height:3em; flex:none; display:grid; place-items:center; border-radius:.8em; overflow:hidden; }
+.fsic img { width:100%; height:100%; object-fit:contain; }
+.fsic.g { background:var(--fill); color:var(--fg2); }
+.fsic.g svg { width:1.5em; height:1.5em; }
+.fsb2 { display:flex; gap:.4em; flex:none; flex-wrap:wrap; justify-content:flex-end; max-width:45%; }
+.pbtn.red { color:#ff3b30 !important; }
+.pbtn[disabled] { opacity:.7; }
+.flist2 { display:flex; flex-direction:column; }
+.fass { display:flex; flex-direction:column; gap:.35em; margin-top:.4em; }
+.fass span { display:flex; gap:.6em; align-items:center; justify-content:space-between; }
+.fass small { color:var(--fg2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fhero { background:var(--card); border-radius:1em; padding:1em 1.2em; margin:.5em 0 1em; }
+.fhero p { color:var(--fg2); margin:.45em 0 .9em; line-height:1.45; }
+.fjobs { position:sticky; bottom:0; padding:.5em 1em 1em; display:flex; flex-direction:column; gap:.4em; }
+.fjobs[hidden] { display:none; }
+.fjob { background:var(--card); border-radius:.8em; padding:.6em .8em; box-shadow:0 4px 16px #0003; display:grid; gap:.25em; }
+.fjob small { color:var(--fg2); font-size:.78em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fbar2 { height:4px; background:var(--fill); border-radius:2px; overflow:hidden; }
+.fbar2 i { display:block; height:100%; background:var(--acc); transition:width .3s; }
+.fbar2 i.ind { width:30% !important; animation:find 1.2s linear infinite; }
+@keyframes find { from { transform:translateX(-100%); } to { transform:translateX(340%); } }
+.fjob.failed .fbar2 i { background:#ff3b30; }
+.chip.on { background:#34c75933; color:#1ea94a; }
+.fsettings .settings { flex:1; min-height:0; height:100%; }
+.frange { flex:1; max-width:60%; accent-color:var(--acc); }
+.fsel { max-width:58%; font:inherit; padding:.3em .5em; border-radius:.5em; border:1px solid var(--sep); background:var(--card); color:var(--fg); }
+.fpw { display:flex; gap:.5em; padding:.5em .9em .8em; }
+.fpw input { flex:1; min-width:0; font:inherit; padding:.55em .75em; border-radius:.6em; border:1px solid var(--sep); background:var(--card); color:var(--fg); }
+.fpw.col { flex-direction:column; padding:0 0 1em; }
+.lnk2 { color:var(--acc); font:inherit; background:none; border:0; cursor:pointer; padding:0; }
+.fwalls { display:grid; grid-template-columns:repeat(3,1fr); gap:.6em; margin-bottom:1em; }
+.fwalls button { display:flex; flex-direction:column; gap:.3em; align-items:center; font-size:.85em; border-radius:.8em; padding:.3em; }
+.fwalls button.on { outline:2px solid var(--acc); }
+.fwalls .wlv { height:auto; aspect-ratio:3/4; }
+.faccs { display:flex; gap:.7em; flex-wrap:wrap; margin:0 0 1em; }
+.faccs button { width:2.2em; height:2.2em; border-radius:50%; }
+.faccs button.on { outline:3px solid var(--fg); outline-offset:2px; }
+.fstor { background:var(--card); border-radius:.75em; padding:.9em; margin-bottom:1em; display:grid; gap:.6em; }
+.fsbar { display:flex; height:.7em; border-radius:.35em; overflow:hidden; background:var(--fill); }
+.fsbar i { display:block; height:100%; }
+.fsettings kbd { font:600 .8em Inter,system-ui,sans-serif; background:var(--fill); padding:.15em .45em; border-radius:.35em; white-space:nowrap; }
+.fsettings .row .sq:empty { width:1em; height:1em; border-radius:.3em; flex:none; }
+.fsettings .row .fsic { width:2em; height:2em; border-radius:.5em; }
+.fnotes { display:flex; flex-direction:column; padding:0 1em 1em; }
+.fnotes .nhd { display:flex; align-items:baseline; gap:1em; flex-wrap:wrap; }
+.fnotes .nst { color:var(--fg2); }
+.fnotes textarea { flex:1; resize:none; border:0; border-radius:.8em; padding:1em; font:inherit; font-size:max(1em,16px); line-height:1.5; background:var(--card); color:var(--fg); outline:none; }
+/* Controls panel on phones: a phone-width sheet, centred on wider screens */
+html.form-phone .dev .panel { left:max(0px, calc(50% - 270px)); right:max(0px, calc(50% - 270px)); }
+html.touchform .ovl:not(.clear) { background:#000000d9; }
+html[class*="mode-"] .lock .lk-foot [data-k="torch"] { visibility:hidden; }
+/* The sample menu bar inside FluidOS app windows has no real commands: hide it */
+html.mode-app .wmn { display:none !important; }
+
+/* Same shape for every icon (Settings > Wallpaper and style) */
+html.iconforce .ico.img { background:var(--tile, linear-gradient(180deg, #fff, #eceef2)) !important; box-shadow:0 2px 6px #0000002e !important; overflow:hidden; }
+html.iconforce .ico.img img { width:72%; height:72%; object-fit:contain; }
+html.iconforce .ico.img.full img { width:100%; height:100%; object-fit:contain; }
+html.iconforce.ishadow-off .ico.img { box-shadow:none !important; }
+
+/* real widgets */
+.wid .wbar{display:block;height:.35em;border-radius:.2em;background:var(--fill, #8883);overflow:hidden;margin:-.05em 0 .15em}
+.wid .wbar i{display:block;height:100%;border-radius:inherit;background:var(--acc, #0a84ff)}
+.wid .wmon{display:grid;grid-template-columns:repeat(7,1fr);gap:.1em;margin-top:.35em;font-size:.78em;text-align:center}
+.wid .wmon small{opacity:.55;font-weight:600}
+.wid .wmon i{font-style:normal;padding:.15em 0;border-radius:50%}
+.wid .wmon i.on{background:#ff3b30;color:#fff;font-weight:700}
+.wid .wbtn{margin-top:auto}

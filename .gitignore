@@ -1,0 +1,3 @@
+*.iso
+iso-parts/
+__pycache__/

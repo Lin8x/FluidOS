@@ -1,0 +1,4 @@
+# FluidOS desktop session. Logs: ~/.cache/fluidos/ (FLUID_DEBUG=1 adds pointer events and page messages)
+mkdir -p "$HOME/.cache/fluidos"
+fluidshell --mode=background >"$HOME/.cache/fluidos/background.log" 2>&1 &
+fluidshell --mode=panel >"$HOME/.cache/fluidos/panel.log" 2>&1 &

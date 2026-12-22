@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<!-- FluidOS desktop session: labwc window manager settings -->
+<labwc_config>
+  <core>
+    <decoration>server</decoration>
+    <gap>6</gap>
+    <adaptiveSync>no</adaptiveSync>
+  </core>
+  <theme>
+    <name>FluidOS</name>
+    <cornerRadius>12</cornerRadius>
+    <font place="ActiveWindow"><name>Inter</name><size>10</size><weight>bold</weight></font>
+    <font place="InactiveWindow"><name>Inter</name><size>10</size><weight>bold</weight></font>
+    <font place="MenuItem"><name>Inter</name><size>10</size></font>
+    <font place="OnScreenDisplay"><name>Inter</name><size>10</size></font>
+  </theme>
+  <windowSwitcher show="yes" preview="yes" outlines="yes">
+    <fields>
+      <field content="title" width="100%" />
+    </fields>
+  </windowSwitcher>
+  <desktops number="3" />
+  <snapping><range>12</range><topMaximize>yes</topMaximize></snapping>
+  <placement><policy>cascade</policy></placement>
+  <keyboard>
+    <default />
+    <keybind key="W-space"><action name="Execute" command="fluidctl launcher" /></keybind>
+    <keybind key="C-space"><action name="Execute" command="fluidctl search" /></keybind>
+    <keybind key="W-l"><action name="Execute" command="fluidctl lock" /></keybind>
+    <keybind key="W-n"><action name="Execute" command="fluidctl panel" /></keybind>
+    <keybind key="W-Return"><action name="Execute" command="fluidctl open terminal" /></keybind>
+    <keybind key="W-e"><action name="Execute" command="fluidctl open files" /></keybind>
+    <keybind key="W-Up"><action name="ToggleMaximize" /></keybind>
+    <keybind key="W-Down"><action name="Iconify" /></keybind>
+    <keybind key="C-W-Right"><action name="GoToDesktop" to="right" wrap="yes" /></keybind>
+    <keybind key="C-W-Left"><action name="GoToDesktop" to="left" wrap="yes" /></keybind>
+  </keyboard>
+  <mouse>
+    <default />
+    <!-- The FluidOS home screen is the desktop: clicks on it go to FluidShell, not to a window manager menu -->
+    <context name="Root">
+      <mousebind button="Left" action="Press"><action name="None" /></mousebind>
+      <mousebind button="Right" action="Press"><action name="None" /></mousebind>
+      <mousebind button="Middle" action="Press"><action name="None" /></mousebind>
+    </context>
+  </mouse>
+  <!-- No <libinput> section: labwc 0.7 rebuilds the input devices for it on every reconfigure (the phone layout
+       reconfigures at start), and WebKit then lost the release of the next tap, so taps turned into long presses.
+       labwc's defaults (tap to click on, natural scrolling off) are what FluidOS wants anyway. -->
+</labwc_config>

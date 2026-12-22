@@ -1,0 +1,78 @@
+diff --git a/include/view.h b/include/view.h
+index c24fa3d..25a4090 100644
+--- a/include/view.h
++++ b/include/view.h
+@@ -456,6 +456,8 @@ bool view_is_tiled(struct view *view);
+ bool view_is_floating(struct view *view);
+ void view_move_to_workspace(struct view *view, struct workspace *workspace);
+ void view_set_decorations(struct view *view, bool decorations);
++bool xdg_toplevel_view_wants_ssd(struct view *view);
++bool xwayland_view_wants_ssd(struct view *view);
+ void view_toggle_fullscreen(struct view *view);
+ void view_invalidate_last_layout_geometry(struct view *view);
+ void view_adjust_for_layout_change(struct view *view);
+diff --git a/src/server.c b/src/server.c
+index c0ee768..0a67e7b 100644
+--- a/src/server.c
++++ b/src/server.c
+@@ -53,6 +53,19 @@ reload_config_and_theme(void)
+ 
+ 	struct view *view;
+ 	wl_list_for_each(view, &g_server->views, link) {
++		/* FluidOS: apply the serverDecoration window rule again to open windows */
++		if (view->mapped) {
++			bool want = view->ssd_enabled;
++			if (view->type == LAB_XDG_SHELL_VIEW) {
++				want = xdg_toplevel_view_wants_ssd(view);
++			}
++#if HAVE_XWAYLAND
++			else if (view->type == LAB_XWAYLAND_VIEW) {
++				want = xwayland_view_wants_ssd(view);
++			}
++#endif
++			view_set_decorations(view, want);
++		}
+ 		view_reload_ssd(view);
+ 	}
+ 
+diff --git a/src/xdg.c b/src/xdg.c
+index dc9acc9..ffe666a 100644
+--- a/src/xdg.c
++++ b/src/xdg.c
+@@ -52,8 +52,10 @@ handle_new_popup(struct wl_listener *listener, void *data)
+ 	xdg_popup_create(view, wlr_popup);
+ }
+ 
+-static bool
+-has_ssd(struct view *view)
++bool
++xdg_toplevel_view_wants_ssd(struct view *view);
++bool
++xdg_toplevel_view_wants_ssd(struct view *view)
+ {
+ 	/* Window-rules take priority if they exist for this view */
+ 	switch (window_rules_get_property(view, "serverDecoration")) {
+@@ -572,7 +574,7 @@ xdg_toplevel_view_map(struct view *view)
+ 
+ 		init_foreign_toplevel(view);
+ 
+-		view_set_decorations(view, has_ssd(view));
++		view_set_decorations(view, xdg_toplevel_view_wants_ssd(view));
+ 
+ 		/*
+ 		 * Set initial "pending" dimensions (may be modified by
+diff --git a/src/xwayland.c b/src/xwayland.c
+index 6c954de..fd35a72 100644
+--- a/src/xwayland.c
++++ b/src/xwayland.c
+@@ -1237,3 +1237,10 @@ xwayland_update_workarea(struct server *server)
+ 	};
+ 	wlr_xwayland_set_workareas(server->xwayland, &workarea, 1);
+ }
++
++bool xwayland_view_wants_ssd(struct view *view);
++bool
++xwayland_view_wants_ssd(struct view *view)
++{
++	return want_deco(xwayland_surface_from_view(view));
++}

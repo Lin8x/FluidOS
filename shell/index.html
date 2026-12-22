@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FluidOS</title>
+<meta name="claude:search" content="A clickable mockup of FluidOS, a Linux system shell that changes shape for phones, foldables, tablets and desktops. Try the lock screen with fingerprint, a customizable grid home screen where icons and widgets go in any cell, custom icons and home-made widgets, windows on a phone, a desktop with bottom bars and an app launcher, power-user settings, a Files list, app compatibility modes and game touch controls with a layout editor. It resembles a phone and computer operating system prototype.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="vendor/xterm.css">
+<link rel="stylesheet" href="native.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><b>FluidOS</b> shell mockup <small>Draft 3 · all people, messages and files are made up</small></div>
+  <div class="ctl">
+    <label class="sel">Screen
+      <select id="size">
+        <option value="small">Small phone</option>
+        <option value="pixel7" selected>Pixel 7</option>
+        <option value="fold">Foldable, open</option>
+        <option value="tablet">Tablet</option>
+        <option value="laptop">Laptop</option>
+        <option value="wide">Ultrawide desktop</option>
+      </select>
+    </label>
+    <div class="seg" id="orient" role="group" aria-label="Orientation"><button data-v="portrait">Portrait</button><button data-v="landscape">Landscape</button></div>
+    <div class="seg" id="input" role="group" aria-label="Input"><button data-v="touch">Touch</button><button data-v="desk">Keyboard and mouse</button></div>
+    <div class="seg" id="theme" role="group" aria-label="Appearance"><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
+    <div class="seg" id="text" role="group" aria-label="Text size"><button data-v="1">Text 100%</button><button data-v="2">200%</button></div>
+    <button class="btn" id="lockbtn">Lock</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="stage" id="stage"><div class="frame" id="frame"><div class="dev" id="dev"></div></div></div>
+  <aside class="tips">
+    <h2>What to try</h2>
+    <ol>
+      <li><b>Unlock:</b> tap the fingerprint, or “Touch the sensor or swipe up” and any 4 digits.</li>
+      <li><b>Back:</b> drag in from the left or right edge of the phone. Settings › Layout, windows and navigation has three-button navigation instead.</li>
+      <li><b>Pages:</b> drag sideways with the mouse or click the dots under the icons. Left of the Home Screen is Discover: your widgets on top, then a feed you tune with the sliders button (topics, sources, layout).</li>
+      <li><b>Customize the Home Screen:</b> in edit mode tap the sliders button for a full-screen Customize, or open Settings › Home Screen. Every section previews with real apps. Try Colour and tint (any colour, even on unsupported icons), Shape and corners (drag the radius), Shadow and effects, and Icon packs (Import adds a sample .zip pack you can edit icon by icon).</li>
+      <li><b>Pages:</b> in edit mode tap the page dots. Untick to hide, tap the minus to delete any page except Page 1, drag to reorder. Deleted pages can be added back at the bottom. The + next to the dots adds a page.</li>
+      <li><b>Security:</b> Settings › Security (post-quantum encryption at rest) and Fingerprint, PIN and password (duress PIN and decoy Home Screen). On the lock screen, PIN 1111 opens the decoy and 9999 is the duress PIN.</li>
+      <li><b>Power tools on Page 2:</b> Admin (processes, services, logs, users, storage, packages, offline kit), Security Center (checkup, network scanner, packet capture, pentest toolkit) and Flows (automation blocks and OS modules).</li>
+      <li><b>Compatibility:</b> Settings › Bridges swaps the engines behind Android, Windows, x86 and X11 apps. Settings › App styles and toolkits shows GNOME, Qt, Windows, Electron, Java and X11 apps side by side, in their own look or matched.</li>
+      <li><b>Widget sizes:</b> press and hold a widget and pick Small, Wide, Large or Full page. Full page gives it its own page.</li>
+      <li><b>Widgets, all four kinds:</b> tap “+ Widget” in edit mode (or right-click the desktop › Add widgets…, or press and hold an app › Widgets). Each widget carries a badge: <i>Native</i> (FluidOS and Linux apps), <i>Android</i> (an Android app’s own widget, same sizes, menus and look as any other), <i>Generated</i> (made automatically for apps with no widgets) and <i>Custom</i> (made by you). Tap a widget to pick its size, then Add or Customize.</li>
+      <li><b>Apps with no widgets:</b> with “Auto-make widgets” on, every such app gets ready-made widgets from its shortcuts, notifications, media controls and recent files. “Make one for any app” lets you pick the app, what it shows, its buttons, name, colour and size.</li>
+      <li><b>Customize any widget:</b> press and hold it (right-click on the desktop) › Customize: background (app’s own, glass, solid, accent, clear), corners, text size, title, and for Android widgets FluidOS colours. On the desktop, drag widgets anywhere.</li>
+      <li><b>Edit the Home Screen:</b> press and hold an empty spot. Drag icons and widgets into any spot on the grid, gaps allowed. “Tidy up” packs them back to the top. “+ Widget” adds one, or makes your own from a web API.</li>
+      <li><b>Press and hold an app:</b> App info (every detail and override), Change icon and name, Open in a window.</li>
+      <li><b>Windows on the phone:</b> open the controls panel (tap the status bar) and tap the Windows tile. The dock keeps its apps; one stack icon holds every open window, and the grid button opens all apps.</li>
+      <li><b>Games:</b> open Space Raiders or Retro Arcade (page 2). Press the touch controls, then “Controls” to move, remap, resize or add buttons and pick presets.</li>
+      <li><b>Force fit:</b> open Writer (a desktop Linux app) on the phone. The chip at the bottom changes how it fits: force fit, phone window or desktop canvas.</li>
+      <li><b>PC mode:</b> the PC mode tile turns the phone into a 1920 × 1080 desktop. Settings › Layout, windows and navigation picks phone, tablet or desktop on any screen; Settings › Display and brightness sets resolution and scale.</li>
+      <li><b>Desktop:</b> switch Screen to Laptop. There is no top menu bar: each window has its own menus under its title bar. Bars at the bottom hold the launcher (or the Super key) and desktops, then the dock, then clipboard, search, tray and clock. Window buttons sit on the right; drag a window to an edge to snap it; right-click the desktop, a title bar or a dock icon.</li>
+      <li><b>Files:</b> a list that goes all the way to <code>/</code>. Select a file for copy, move, rename, compress or extract, edit text files, or show hidden files. System folders unlock with your fingerprint.</li>
+      <li><b>Settings:</b> search it. Wi-Fi › Home-5G has IP, DNS, MAC, band and proxy; Developer has sudo, writable system, Android root, SSH and ADB.</li>
+      <li><b>Look:</b> Settings › Wallpaper and style changes the accent and icon shape; Home Screen settings add icon packs, columns and icon size.</li>
+    </ol>
+    <p class="fine">Apps adapt by their own width, so Settings and Files show sidebars in a wide window and drill down in a narrow one, including in windows on a phone.</p>
+  </aside>
+</main>
+<script src="native-pre.js"></script>
+<script src="vendor/xterm.js"></script>
+<script src="vendor/addon-fit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
