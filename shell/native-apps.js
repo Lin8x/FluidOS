@@ -4,7 +4,7 @@
   /* ---------- the app catalog: every built-in app is a real app or is gone ---------- */
   // Built-in names that a real Linux app now fills (desktop file id)
   // Dan's own Fluid apps (github.com/Lin8x) come first; a GNOME app fills in if one is missing
-  const OWN = {gallery:'FluidGallery', library:'FluidLibrary', messages:'io.github.Lin8x.FluidMessages', transfer:'io.github.lin8x.fluidtransfer', music:'FluidMusic', camera:'io.github.lin8x.fluidcamera',
+  const OWN = {gallery:'FluidGallery', library:'FluidLibrary', messages:'io.github.Lin8x.FluidMessages', files:'io.github.lin8x.fluidtransfer', music:'FluidMusic', camera:'io.github.lin8x.fluidcamera',
     budget:'FluidBudgeting', seccenter:'FluidNettest'};
   const REAL = {camera:'org.gnome.Snapshot', gallery:'org.gnome.Shotwell', music:'org.gnome.Lollypop', browser:'org.gnome.Epiphany', mail:'org.gnome.Geary',
     calendar:'org.gnome.Calendar', clock:'org.gnome.clocks', weather:'org.gnome.Weather', maps:'org.gnome.Maps', phone:'org.gnome.Calls', messages:'sm.puri.Chatty',
@@ -27,7 +27,7 @@
   S.installed = FLUIDAPPS.slice();
   S.hp.items = ['settings', 'files', 'store', 'notes', 'terminal', 'monitor'];
   S.notes = ''; S.hp.gone.disc = true; S.set.htoday = false;
-  ['chatter', 'rides', 'recipes', 'trailmap', 'radar', 'podplay', 'arcade', 'oldgame', 'admin', 'flows'].forEach(id => { A[id].gone = true; });
+  ['chatter', 'rides', 'recipes', 'trailmap', 'radar', 'podplay', 'arcade', 'oldgame', 'admin', 'flows', 'transfer'].forEach(id => { A[id].gone = true; });
   const setList = (arr, items) => { arr.splice(0, arr.length, ...items); };
   const pick = (ids) => ids.filter(id => S.installed.includes(id));
   setList(DESKDOCK, pick(FLUIDAPPS));
@@ -54,7 +54,7 @@
     const x = id => byId[id] ? 'x:' + id : null;
     setList(DESKDOCK, pick(['files', 'store', 'browser', 'mail', 'music', 'calendar', 'notes', x('org.gnome.TextEditor'), x('org.gnome.Calculator'), 'terminal', 'settings']));
     setList(DOCK_M, pick(['phone', 'browser', 'messages', 'camera']).concat(pick(['music', 'files', 'store'])).slice(0, 4));
-    setList(PAGE1, pick(['calendar', 'gallery', 'camera', 'mail', 'clock', 'weather', 'maps', 'notes', 'settings', 'store', 'files', 'music', 'library', 'budget', 'transfer', 'seccenter', x('io.github.lin8x.fluidlink'), 'tasks', 'terminal', 'monitor', x('fluidos-powershell')]));
+    setList(PAGE1, pick(['calendar', 'gallery', 'camera', 'mail', 'clock', 'weather', 'maps', 'notes', 'settings', 'store', 'files', 'music', 'library', 'budget', 'seccenter', x('io.github.lin8x.fluidlink'), 'tasks', 'terminal', 'monitor', x('fluidos-powershell')]));
     if (!S.hp.items || S.hp.items.filter(k => !k.startsWith('wid:')).length <= FLUIDAPPS.length) S.hp.items = ['wid:weather', 'wid:cal', ...PAGE1];
     else S.hp.items = S.hp.items.filter(k => k.startsWith('wid:') || S.installed.includes(k));
     render();

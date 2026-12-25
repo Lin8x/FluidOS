@@ -370,12 +370,25 @@ class Api:
         out.sort(key=lambda x: x["name"].lower())
         return out
 
-    def launch(self, app, arg=None):
+    def launch(self, app, arg=None, fallback=None):
         if app.startswith("x:"):
             info = Gio.DesktopAppInfo.new(app[2:] + ".desktop")
             if not info:
                 raise ValueError("App not found: " + app[2:])
-            info.launch([], None)
+            # A folder or file goes along (FluidFiles opens a folder when it's the file manager)
+            files = [Gio.File.new_for_path(os.path.expanduser(str(arg)))] if arg and info.supports_files() else []
+            if not fallback:
+                info.launch(files, None)
+                return True
+            # With a fallback: if the app quits with an error within a few seconds (FluidFiles can't
+            # draw on a computer with no working graphics driver, like a VM), open the built-in app.
+            started = time.monotonic()
+            def gone(pid, status, *a):
+                GLib.spawn_close_pid(pid)
+                if status != 0 and time.monotonic() - started < 8:
+                    self.launch(fallback, arg)
+            info.launch_uris_as_manager([f.get_uri() for f in files], None, GLib.SpawnFlags.SEARCH_PATH | GLib.SpawnFlags.DO_NOT_REAP_CHILD,
+                                        None, None, lambda ai, pid, *a: GLib.child_watch_add(GLib.PRIORITY_DEFAULT, pid, gone), None)
         else:
             cmd = [sys.executable, os.path.abspath(__file__), "--mode=app", "--app=" + app]
             if arg:

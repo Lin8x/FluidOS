@@ -92,8 +92,12 @@ cat > $R/usr/share/glib-2.0/schemas/90_fluidos.gschema.override <<'S'
 [org.gnome.Epiphany]
 ask-for-default=false
 S
+# No core dump files in the home folder when an app crashes
+mkdir -p $R/etc/systemd/system.conf.d $R/etc/systemd/user.conf.d
+printf '[Manager]\nDefaultLimitCORE=0\n' | tee $R/etc/systemd/system.conf.d/fluidos-nocore.conf > $R/etc/systemd/user.conf.d/fluidos-nocore.conf
 cat > $R/etc/xdg/mimeapps.list <<'S'
 [Default Applications]
+inode/directory=io.github.lin8x.fluidtransfer.desktop
 x-scheme-handler/http=org.gnome.Epiphany.desktop
 x-scheme-handler/https=org.gnome.Epiphany.desktop
 text/html=org.gnome.Epiphany.desktop

@@ -241,7 +241,7 @@
       const t = [...TOPS.values()].find(x => keyOfTop(x) === id || keyOfTop(x) === key);
       if (t) { F.call('top', t.activated && !t.minimized ? 'minimize' : 'activate', t.id); render(); return; }
     }
-    F.call('launch', key, arg || (id === 'files' ? S.fs.loc : id === 'terminal' ? cwd : null)).catch(fail);
+    F.call('launch', key, arg || (id === 'files' ? S.fs.loc : id === 'terminal' ? cwd : null), id === 'files' && key !== 'files' ? 'files' : null).catch(fail);
     render();
   };
   if (MODE !== 'kiosk') { openApp = (id) => realOpen(id); ACT.open = b => realOpen(b.dataset.app); }

@@ -8,7 +8,7 @@
     ['graphics', 'Graphics and photos', 'img', '#ff2d55'], ['media', 'Music and video', 'play', '#af52de'], ['games', 'Games', 'pad', '#34c759'],
     ['dev', 'Development', 'code', '#5e5ce6'], ['security', 'Network and security', 'shield', '#ff3b30'], ['edu', 'Education and science', 'book', '#a2845e'],
     ['android', 'Android apps', 'droid', '#3ddc84'], ['system', 'System', 'gear', '#8e8e93'], ['utils', 'Accessories', 'box', '#64d2ff']];
-  const OWNCAT = {settings:'system', files:'system', store:'system', terminal:'system', monitor:'system', notes:'office'};
+  const OWNCAT = {settings:'system', store:'system', terminal:'system', monitor:'system', notes:'office'};
   const catOf = id => {
     const a = A[id]; if (!a) return 'utils';
     if (OWNCAT[id]) return OWNCAT[id];

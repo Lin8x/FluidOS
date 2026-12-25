@@ -45,6 +45,17 @@ if [ -f "$TMP/vmlinuz" ]; then
 else
   BOOT=(-boot d)   # no xorriso: use the boot menu (sudo apt install xorriso to skip it)
 fi
-qemu-system-x86_64 $ACCEL -m 6144 -smp 4 -cdrom "$ISO" "${BOOT[@]}" \
-  -device virtio-vga,$SCREEN -device qemu-xhci -device usb-tablet -display gtk,zoom-to-fit=on \
-  -nic user,model=virtio-net-pci -name "FluidOS ($FORM)"
+vm() {  # $1 = graphics device, $2 = gtk display options
+  qemu-system-x86_64 $ACCEL -m 6144 -smp 4 -cdrom "$ISO" "${BOOT[@]}" \
+    -device "$1,$SCREEN" -device qemu-xhci -device usb-tablet -display "gtk,zoom-to-fit=on$2" \
+    -nic user,model=virtio-net-pci -name "FluidOS ($FORM)"
+}
+# Use your graphics card inside the VM when QEMU can (apps drawn with the GPU, like FluidFiles, need it).
+# If that doesn't start, run without it. FLUIDOS_GL=0 skips the try.
+START=$(date +%s)
+if [ "${FLUIDOS_GL:-1}" = 1 ] && ! vm virtio-vga-gl ",gl=on" && [ $(( $(date +%s) - START )) -lt 15 ]; then
+  echo "Graphics acceleration isn't available here, starting without it."
+  vm virtio-vga ""
+elif [ "${FLUIDOS_GL:-1}" != 1 ]; then
+  vm virtio-vga ""
+fi

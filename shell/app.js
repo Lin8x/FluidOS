@@ -3176,6 +3176,7 @@ render();
     if (a.src === 'Android') return 'android';
     if (a.src === 'FluidOS') return 'fluid';
     const r = id.startsWith('x:') ? id : ALIAS[id], info = r && APPS ? APPS.find(x => 'x:' + x.id === r) : null;
+    if (info && (/lin8x/i.test(info.id) || /^Fluid[A-Z]/.test(info.name || ''))) return 'fluid';
     const c = ';' + ((info && info.cats) || '') + ';', has = (...k) => k.some(x => c.includes(';' + x + ';'));
     if (has('Game')) return 'games';
     if (has('Security') || (has('Network') && has('Monitor'))) return 'security';
