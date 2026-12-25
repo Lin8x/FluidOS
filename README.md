@@ -15,8 +15,8 @@ FluidOS starts from a USB stick or a virtual machine and logs in by itself. The 
 
 | Mockup app | Real app in 0.3 |
 | --- | --- |
-| Files, Settings, Store, Notes, Terminal, System Monitor | Fluid apps (FluidShell) |
-| Messages, Gallery, Library, Budget, Transfer, Security Center | Your own Fluid apps from GitHub: FluidMessages, FluidGallery, FluidLibrary, FluidBudgeting, FluidTransfer, FluidNettest |
+| Settings, Store, Notes, Terminal, System Monitor | Fluid apps (FluidShell) |
+| Files, Messages, Gallery, Library, Budget, Music, Camera, Security Center, Link | Your own Fluid apps from GitHub: FluidFiles, FluidMessages, FluidGallery, FluidLibrary, FluidBudgeting, FluidMusic, FluidCamera, FluidNettest, FluidLink |
 | Browser | GNOME Web |
 | Mail, Calendar, Clock, Weather, Maps | Geary, GNOME Calendar, Clocks, Weather, Maps |
 | Camera, Music, Videos | Snapshot, Lollypop, Celluloid |
@@ -25,7 +25,7 @@ FluidOS starts from a USB stick or a virtual machine and logs in by itself. The 
 | PowerShell | PowerShell 7 in the Fluid Terminal |
 
   Sample apps with no good Linux match (the made-up chats and so on) were removed.
-- **Your Fluid apps are built in.** The newest Linux release of FluidMessages, FluidGallery, FluidLibrary, FluidBudgeting, FluidTransfer and FluidNettest is installed from your GitHub releases, and the Store updates them from there (Store › Installed › Apps from GitHub). FluidCamera is Android-only, so it's first in Store › Android. Shotwell, Foliate and Chatty stay installed as fallbacks.
+- **Your Fluid apps are built in.** The newest Linux release of all nine (FluidFiles, FluidMessages, FluidGallery, FluidLibrary, FluidBudgeting, FluidMusic, FluidCamera, FluidNettest and FluidLink) is installed from your GitHub releases at every build, and the Store updates them from there (Store › Installed › Apps from GitHub). FluidFiles is the file manager; if it can't start (no working graphics, as in a VM without GPU acceleration) the built-in Files opens instead. Shotwell, Foliate and Chatty stay installed as fallbacks.
 - **A Store with real sources:** Flathub (Flatpak), GitHub releases (AppImage, .deb or Flatpak bundles), Android apps from F-Droid through Waydroid, and Ubuntu packages. Installed lists every app with where it came from, and has updates for Flatpak apps, GitHub apps and system packages.
 - **iPhone-style icons for every app.** Every icon sits in the same rounded square, even Linux apps whose icon is round or another shape: square icons fill it, others sit on a tile tinted with their own colour. Turn it off in Settings › Wallpaper and style › Same shape for every icon.
 - **Real widgets** on the Home Screen and the desktop (right-click the desktop › Add widgets, or the + Widget button in Home Screen edit mode). Each one is labelled Native, Generated or Custom:

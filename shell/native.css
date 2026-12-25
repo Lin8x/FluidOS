@@ -197,3 +197,9 @@ html.iconforce.ishadow-off .ico.img { box-shadow:none !important; }
 .smfoot .ib{width:2.2em;height:2.2em;border-radius:.6em;display:grid;place-items:center;color:inherit}
 .smfoot .ib:hover{background:var(--fill)}
 @container (max-width: 34em){.smwrap{grid-template-columns:3.2em 1fr}.smcat span:nth-child(2),.smcat small{display:none}}
+
+/* Dock hover: lift the icon without clipping it, and use the page's own hover mark (CSS :hover sticks
+   when the pointer leaves the panel, because WebKit never hears that it left) */
+.ddock { overflow:visible !important; }
+.ddock .ic:hover .ico { transform:none; }
+.ddock .ic.hov .ico { transform:translateY(-.4em) scale(1.1); }

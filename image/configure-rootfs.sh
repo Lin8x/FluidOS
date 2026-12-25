@@ -64,8 +64,17 @@ set -e
 echo "Loading the Android kernel driver (binder)"
 modprobe binder_linux devices=binder,hwbinder,vndbinder 2>/dev/null || modprobe binder_linux || true
 echo "Adding the Waydroid repository"
-curl -fsSL https://repo.waydro.id | bash -s noble
 export DEBIAN_FRONTEND=noninteractive
+# The repository by hand (what repo.waydro.id's script does), so a failed distro check can't skip it
+mkdir -p /usr/share/keyrings
+curl -fsSL https://repo.waydro.id/waydroid.gpg -o /usr/share/keyrings/waydroid.gpg
+echo "deb [signed-by=/usr/share/keyrings/waydroid.gpg] https://repo.waydro.id/ noble main" > /etc/apt/sources.list.d/waydroid.list
+apt-get update
+if ! apt-cache policy waydroid | grep -q 'Candidate: [0-9]'; then
+  echo "Trying Waydroid's own setup script"
+  curl -fsSL https://repo.waydro.id | bash -s -- -s noble
+  apt-get update
+fi
 echo "Installing Waydroid"
 apt-get install -y waydroid
 echo "Downloading Android (LineageOS with Google apps). This is about 1 GB."
@@ -144,6 +153,28 @@ export FLAVOUR="FluidOS"
 S
 
 # Log straight in on tty1 and start the session
+# The image ships without package lists, so "apt install" said "Unable to locate package" until an
+# "apt update". Fetch them once the computer is online (and retry until it is).
+cat > $R/etc/systemd/system/fluidos-apt-lists.service <<'S'
+[Unit]
+Description=Fetch package lists (FluidOS ships without them)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'ls /var/lib/apt/lists/*_Packages >/dev/null 2>&1 || apt-get update'
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target
+S
+ln -sf /etc/systemd/system/fluidos-apt-lists.service $R/etc/systemd/system/multi-user.target.wants/fluidos-apt-lists.service
+# Waydroid's repository is set up already, so "sudo apt install waydroid" works too
+install -d $R/usr/share/keyrings
+curl -fsSL https://repo.waydro.id/waydroid.gpg -o $R/usr/share/keyrings/waydroid.gpg
+echo "deb [signed-by=/usr/share/keyrings/waydroid.gpg] https://repo.waydro.id/ noble main" > $R/etc/apt/sources.list.d/waydroid.list
 install -d $R/etc/systemd/system/getty@tty1.service.d
 cat > $R/etc/systemd/system/getty@tty1.service.d/autologin.conf <<'S'
 [Service]

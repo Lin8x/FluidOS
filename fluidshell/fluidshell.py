@@ -1413,6 +1413,11 @@ class Host:
             self.view.connect("button-release-event", lambda w, e: self._release(e.time))
             self.view.connect("touch-event", lambda w, e: (self._press(e.time) if e.type == Gdk.EventType.TOUCH_BEGIN
                                                            else self._release(e.time) if e.type == Gdk.EventType.TOUCH_END else False))
+            # When the pointer leaves the panel's clickable parts (the dock, the bars), WebKit keeps the last
+            # thing it was over marked as hovered. Tell the page, which clears its own hover marks.
+            self.view.add_events(Gdk.EventMask.LEAVE_NOTIFY_MASK)
+            self.view.connect("leave-notify-event", lambda w, e: self.view.evaluate_javascript(
+                "window.__fluidLeave && __fluidLeave()", -1, None, None, None, None, None) and False)
         self.win.show_all()
         self.view.grab_focus()
 

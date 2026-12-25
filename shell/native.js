@@ -278,3 +278,10 @@
   const syncSettings = () => { const cur = JSON.stringify(S.set); if (lastSet && cur !== lastSet && F.bridge) F.call('settings_save', S.set); lastSet = cur; };
   F.on('settings', st => { Object.assign(S.set, st); lastSet = JSON.stringify(S.set); render(); });
 
+
+  /* Dock hover is the page's own mark: CSS :hover stays on after the pointer leaves the panel */
+  const hovSet = ic => document.querySelectorAll('.ddock .ic.hov').forEach(x => { if (x !== ic) x.classList.remove('hov'); }) || (ic && ic.classList.add('hov'));
+  document.addEventListener('mouseover', e => hovSet(e.target.closest ? e.target.closest('.ddock .ic') : null));
+  document.addEventListener('mouseleave', () => hovSet(null));
+  window.addEventListener('blur', () => hovSet(null));
+  window.__fluidLeave = () => hovSet(null);
