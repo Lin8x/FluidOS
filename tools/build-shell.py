@@ -15,9 +15,10 @@ PATCHES = {
         ("(mem/1024+1.1).toFixed(1)} of 8 GB", "fnMemU(mem).toFixed(1)} of ${FNI.memT} GB"),
         ("((mem/1024+1.1)/8*100)", "(fnMemU(mem)/FNI.memT*100)"),
         ("row({t:'Name',v:'Alex’s Pixel 7'}),row({t:'Model',v:'Pixel 7 (panther)'}),row({t:'Processor',v:'Google Tensor G2'}),row({t:'Memory',v:'8 GB'}),row({t:'Graphics',v:'Mali-G710 (Android driver)'}),row({t:'FluidOS',v:'0.1.0 · Stable'}),row({t:'Kernel',v:'Android GKI 6.1 + Halium'}),row({t:'Android container',v:'Android 13'})",
-         "row({t:'Name',v:esc(FNI.name)}),row({t:'Model',v:esc(FNI.model)}),row({t:'Processor',v:esc(FNI.cpu)}),row({t:'Memory',v:esc(FNI.mem)}),row({t:'Graphics',v:esc(FNI.gpu)}),row({t:'FluidOS',v:'0.3 preview · '+esc(FNI.os)}),row({t:'Kernel',v:esc(FNI.kernel)}),row({t:'Android container',v:esc(FNI.android)})"),
+         "row({t:'Name',v:esc(FNI.name)}),row({t:'Model',v:esc(FNI.model)}),row({t:'Processor',v:esc(FNI.cpu)}),row({t:'Memory',v:esc(FNI.mem)}),row({t:'Graphics',v:esc(FNI.gpu)}),row({t:'FluidOS',v:'0.3 preview'+(FNI.build?' · build '+esc(FNI.build):'')+' · '+esc(FNI.os)}),row({t:'Kernel',v:esc(FNI.kernel)}),row({t:'Android container',v:esc(FNI.android)})"),
         # widgets: native-widgets.js swaps in real versions of these
         ("const appWidBody = ", "let appWidBody = "),
+        ("const launchHTML = ", "let launchHTML = "),
         ("const actsOf = ", "let actsOf = "),
         ("const autoTpls = ", "let autoTpls = "),
         ("const wbHTML = ", "let wbHTML = "),
@@ -54,7 +55,7 @@ PATCHES = {
     ],
 }
 
-NATIVE_PARTS = ("native.js", "native-apps.js", "native-touch.js", "native-widgets.js")
+NATIVE_PARTS = ("native.js", "native-apps.js", "native-touch.js", "native-widgets.js", "native-start.js")
 os.makedirs(out, exist_ok=True)
 for name in ("index.html", "app.js", "styles.css"):
     text = open(os.path.join(src, name), encoding="utf-8").read()

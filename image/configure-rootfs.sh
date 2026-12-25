@@ -129,7 +129,8 @@ ln -sf ../usr/lib/os-release $R/etc/os-release
 printf 'DISTRIB_ID=FluidOS\nDISTRIB_RELEASE=0.3\nDISTRIB_CODENAME=noble\nDISTRIB_DESCRIPTION="FluidOS 0.3 preview"\n' > $R/etc/lsb-release
 printf 'FluidOS 0.3 preview \\l\n\n' > $R/etc/issue
 rm -f $R/etc/update-motd.d/* $R/etc/legal
-echo 'Welcome to FluidOS 0.3 preview. Type fluid-session to start the shell.' > $R/etc/motd
+date -u +'%Y-%m-%d %H:%M UTC' > $R/etc/fluidos-build
+echo "Welcome to FluidOS 0.3 preview (build $(cat $R/etc/fluidos-build)). Type fluid-session to start the shell." > $R/etc/motd
 cat > $R/etc/casper.conf <<'S'
 export USERNAME="fluid"
 export USERFULLNAME="FluidOS user"
@@ -157,7 +158,8 @@ python3 - "$R" > $R/etc/skel/.config/fluidos/github-apps.json <<'PY'
 import json, subprocess, sys
 apps = [("Lin8x/FluidMessages", "fluidmessages-web", "FluidMessages"), ("Lin8x/FluidGallery", "fluid-gallery", "FluidGallery"),
         ("Lin8x/FluidLibrary", "fluid-library", "FluidLibrary"), ("Lin8x/FluidBudgeting", "fluid-budgeting", "FluidBudgeting"),
-        ("Lin8x/FluidTransfer", "fluidtransfer", "FluidTransfer"), ("Lin8x/FluidNettest", "fluid-nettest", "FluidNettest")]
+        ("Lin8x/FluidFiles", "fluidtransfer", "FluidFiles"), ("Lin8x/FluidNettest", "fluid-nettest", "FluidNettest"),
+        ("Lin8x/FluidMusic", "fluid-music", "FluidMusic"), ("Lin8x/FluidLink", "fluidlink", "FluidLink"), ("Lin8x/FluidCamera", "fluidcamera", "FluidCamera")]
 rec = {}
 for repo, pkg, name in apps:
     v = subprocess.run(["chroot", sys.argv[1], "dpkg-query", "-W", "-f", "${Version}", pkg], capture_output=True, text=True).stdout.strip()

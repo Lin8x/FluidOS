@@ -4,7 +4,7 @@
   /* ---------- the app catalog: every built-in app is a real app or is gone ---------- */
   // Built-in names that a real Linux app now fills (desktop file id)
   // Dan's own Fluid apps (github.com/Lin8x) come first; a GNOME app fills in if one is missing
-  const OWN = {gallery:'FluidGallery', library:'FluidLibrary', messages:'io.github.Lin8x.FluidMessages', transfer:'io.github.lin8x.fluidtransfer',
+  const OWN = {gallery:'FluidGallery', library:'FluidLibrary', messages:'io.github.Lin8x.FluidMessages', transfer:'io.github.lin8x.fluidtransfer', music:'FluidMusic', camera:'io.github.lin8x.fluidcamera',
     budget:'FluidBudgeting', seccenter:'FluidNettest'};
   const REAL = {camera:'org.gnome.Snapshot', gallery:'org.gnome.Shotwell', music:'org.gnome.Lollypop', browser:'org.gnome.Epiphany', mail:'org.gnome.Geary',
     calendar:'org.gnome.Calendar', clock:'org.gnome.clocks', weather:'org.gnome.Weather', maps:'org.gnome.Maps', phone:'org.gnome.Calls', messages:'sm.puri.Chatty',
@@ -40,7 +40,7 @@
     const inst = FLUIDAPPS.slice();
     [...new Set([...Object.keys(OWN), ...Object.keys(REAL)])].forEach(id => {
       const own = byId[OWN[id]], did = own ? OWN[id] : REAL[id], a = byId[did]; if (!a) { A[id].gone = true; return; }
-      Object.assign(A[id], {n:FRIENDLY[id] || a.name, img:a.icon, src:own ? 'FluidOS' : 'Linux', real:'x:' + did, gone:false, desc:a.name});
+      Object.assign(A[id], {n:own ? a.name.replace(/ Web$/, '') : FRIENDLY[id] || a.name, img:a.icon, src:own ? 'FluidOS' : 'Linux', real:'x:' + did, gone:false, desc:a.name});
       ALIAS[id] = 'x:' + did; RALIAS['x:' + did] = id; inst.push(id);
     });
     list.forEach(a => {
@@ -54,7 +54,7 @@
     const x = id => byId[id] ? 'x:' + id : null;
     setList(DESKDOCK, pick(['files', 'store', 'browser', 'mail', 'music', 'calendar', 'notes', x('org.gnome.TextEditor'), x('org.gnome.Calculator'), 'terminal', 'settings']));
     setList(DOCK_M, pick(['phone', 'browser', 'messages', 'camera']).concat(pick(['music', 'files', 'store'])).slice(0, 4));
-    setList(PAGE1, pick(['calendar', 'gallery', 'camera', 'mail', 'clock', 'weather', 'maps', 'notes', 'settings', 'store', 'files', 'music', 'library', 'budget', 'transfer', 'seccenter', 'tasks', 'terminal', 'monitor', x('fluidos-powershell')]));
+    setList(PAGE1, pick(['calendar', 'gallery', 'camera', 'mail', 'clock', 'weather', 'maps', 'notes', 'settings', 'store', 'files', 'music', 'library', 'budget', 'transfer', 'seccenter', x('io.github.lin8x.fluidlink'), 'tasks', 'terminal', 'monitor', x('fluidos-powershell')]));
     if (!S.hp.items || S.hp.items.filter(k => !k.startsWith('wid:')).length <= FLUIDAPPS.length) S.hp.items = ['wid:weather', 'wid:cal', ...PAGE1];
     else S.hp.items = S.hp.items.filter(k => k.startsWith('wid:') || S.installed.includes(k));
     render();
@@ -209,7 +209,8 @@
     ['Network', 'Internet'], ['Education', 'Learning'], ['Science', 'Science'], ['Utility', 'Tools'], ['System', 'System']];
   const GHFEAT = [['Lin8x/FluidMessages', 'FluidMessages', 'Your texts and chats in one private inbox'], ['Lin8x/FluidGallery', 'FluidGallery', 'Your photos and videos, kept on your devices'],
     ['Lin8x/FluidLibrary', 'FluidLibrary', 'Ebook library and reader'], ['Lin8x/FluidBudgeting', 'FluidBudgeting', 'Private budgeting with no ads or tracking'],
-    ['Lin8x/FluidTransfer', 'FluidTransfer', 'Move and back up anything between phones and computers'], ['Lin8x/FluidNettest', 'FluidNettest', 'Network and security toolkit'],
+    ['Lin8x/FluidFiles', 'FluidFiles', 'Move and back up anything between phones and computers'], ['Lin8x/FluidNettest', 'FluidNettest', 'Network and security toolkit'],
+    ['Lin8x/FluidMusic', 'FluidMusic', 'Your music library and player'], ['Lin8x/FluidLink', 'FluidLink', 'Link your phone and computer'], ['Lin8x/FluidCamera', 'FluidCamera', 'A private, fast camera'],
     ['localsend/localsend', 'LocalSend', 'Send files to nearby phones and computers, no internet needed'], ['obsidianmd/obsidian-releases', 'Obsidian', 'Notes and a personal knowledge base'],
     ['jgraph/drawio-desktop', 'draw.io', 'Diagrams, flowcharts and network maps'], ['laurent22/joplin', 'Joplin', 'Notes and to-dos with sync'], ['upscayl/upscayl', 'Upscayl', 'Make images sharper with AI, offline'],
     ['Heroic-Games-Launcher/HeroicGamesLauncher', 'Heroic Games Launcher', 'Your Epic, GOG and Amazon games'], ['th-ch/youtube-music', 'YouTube Music', 'Desktop app for YouTube Music'],

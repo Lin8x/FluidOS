@@ -34,22 +34,28 @@ if [ ! -x $R/usr/bin/flatpak ] || [ ! -x $R/usr/bin/pwsh ]; then
     && dpkg -i /tmp/msprod.deb && apt-get update && apt-get install -y --no-install-recommends powershell && apt-get clean'
   umount $R/dev $R/proc $R/sys
 fi
-# Dan's own Fluid apps (github.com/Lin8x): the newest Linux .deb of each from its GitHub releases
-FLUIDAPPS="FluidMessages:fluidmessages-web:Linux-amd64.deb FluidGallery:fluid-gallery:_amd64.deb FluidLibrary:fluid-library:linux-amd64.deb
-  FluidBudgeting:fluid-budgeting:linux-amd64.deb FluidTransfer:fluidtransfer:_amd64.deb FluidNettest:fluid-nettest:Linux-x86_64.deb"
-NEED=""; for a in $FLUIDAPPS; do chroot $R dpkg -s "$(echo $a | cut -d: -f2)" >/dev/null 2>&1 || NEED="$NEED $a"; done
-if [ -n "$NEED" ]; then
-  mkdir -p $R/tmp/fluidapps
-  for a in $NEED; do
-    repo=$(echo $a | cut -d: -f1); suffix=$(echo $a | cut -d: -f3)
-    url=$(curl -fsSL "https://api.github.com/repos/Lin8x/$repo/releases/latest" | grep -o '"browser_download_url": *"[^"]*'"$suffix"'"' | grep -v -- '-[0-9.]*-Linux' | head -1 | sed 's/.*"\(https[^"]*\)"/\1/')
-    [ -n "$url" ] && curl -fsSL -o "$R/tmp/fluidapps/$repo.deb" "$url" || echo "warning: no Linux .deb for $repo"
-  done
-  mount --bind /dev $R/dev; mount -t proc proc $R/proc; mount -t sysfs sys $R/sys
-  chroot $R bash -c 'export DEBIAN_FRONTEND=noninteractive; ls /tmp/fluidapps/*.deb >/dev/null 2>&1 && apt-get install -y /tmp/fluidapps/*.deb; apt-get clean'
-  umount $R/dev $R/proc $R/sys
-  rm -f $R/tmp/fluidapps/*.deb; rmdir $R/tmp/fluidapps
-fi
+# Dan's own Fluid apps (github.com/Lin8x): the newest Linux .deb of each, from its GitHub releases.
+# Every build installs the newest release, so new versions and new apps get in (apt upgrades older ones).
+FLUIDAPPS="FluidMessages:Web-[0-9.]*-Linux-amd64.deb FluidGallery:_amd64.deb FluidLibrary:linux-amd64.deb FluidBudgeting:linux-amd64.deb
+  FluidTransfer:_amd64.deb FluidNettest:^FluidNettest-Linux-x86_64.deb FluidMusic:Linux-x86_64.deb FluidLink:Linux-amd64.deb FluidCamera:Linux-amd64.deb"
+mkdir -p $R/tmp/fluidapps; rm -f $R/tmp/fluidapps/*.deb
+for a in $FLUIDAPPS; do
+  repo=${a%%:*}; pat=${a#*:}
+  # (FluidFiles was called FluidTransfer: GitHub forwards the old name)
+  url=$( (curl -fsSL "https://api.github.com/repos/Lin8x/$repo/releases/latest" || true) | python3 -c "
+import json, re, sys
+try:
+    d = json.load(sys.stdin)
+except ValueError:
+    d = {}
+a = [x['browser_download_url'] for x in d.get('assets', []) if re.search(sys.argv[1], x['name'])]
+print(a[0] if a else '')" "$pat")
+  [ -n "$url" ] && curl -fsSL -o "$R/tmp/fluidapps/$repo.deb" "$url" || echo "warning: no Linux .deb for $repo"
+done
+mount --bind /dev $R/dev; mount -t proc proc $R/proc; mount -t sysfs sys $R/sys
+chroot $R bash -c 'export DEBIAN_FRONTEND=noninteractive; ls /tmp/fluidapps/*.deb >/dev/null 2>&1 && apt-get update -q && apt-get install -y -q --no-install-recommends /tmp/fluidapps/*.deb; apt-get clean' | tail -2
+umount $R/dev $R/proc $R/sys
+rm -f $R/tmp/fluidapps/*.deb; rmdir $R/tmp/fluidapps
 # Batteries of Bluetooth devices for the batteries widget
 if [ ! -x $R/usr/bin/upower ]; then
   mount --bind /dev $R/dev; mount -t proc proc $R/proc; mount -t sysfs sys $R/sys

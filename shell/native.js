@@ -40,7 +40,7 @@
   const fillInfo = (i) => {
     Object.assign(FNI, {name:i.hostname, model:i.model || 'This computer', cpu:`${i.cpu} · ${i.cores} cores`, mem:`${gb(i.mem_total)} GB`, gpu:i.gpu || '—',
       os:`${i.os}${i.live ? ' · live session' : ''}`, kernel:i.kernel, memT:+gb(i.mem_total), memU:+gb(i.mem_total - i.mem_avail), user:i.user === 'fluid' ? 'FluidOS user' : i.user,
-      initials:(i.user || 'Me').slice(0, 2).toUpperCase(), net:i.net, home:i.home, battery:i.battery, uptime:i.uptime});
+      initials:(i.user || 'Me').slice(0, 2).toUpperCase(), net:i.net, home:i.home, battery:i.battery, uptime:i.uptime, build:i.build || ""});
   };
   const home = () => FNI.home || '/home/fluid';
   const remapPlaces = () => {
@@ -203,7 +203,7 @@
     if (th) mountTerm(th);
     H.classList.toggle('locked', !!S.locked);
     try { syncInput(); syncSettings(); } catch (e) { /* not set up yet */ }
-    if (!S.locked && !welcomed) { welcomed = true; setTimeout(() => notify({id:'fwelcome', app:'settings', t:'Welcome to FluidOS 0.3', b:form() === 'desktop' ? 'Every app here is a real app. Get more in the Store: Flathub, GitHub, Ubuntu packages and Android.' : 'Swipe down from the top for controls, up from the bottom to go home, in from the side to go back.', time:'now', acts:[]}), 900); }
+    if (!S.locked && !welcomed) { welcomed = true; setTimeout(() => notify({id:'fwelcome', app:'settings', t:'Welcome to FluidOS 0.3' + (FNI.build ? ' · build ' + FNI.build.slice(0, 10) : ''), b:form() === 'desktop' ? 'Every app here is a real app. Get more in the Store: Flathub, GitHub, Ubuntu packages and Android.' : 'Swipe down from the top for controls, up from the bottom to go home, in from the side to go back.', time:'now', acts:[]}), 900); }
     try { afterRender(); } catch (e) { /* set up later */ }
   };
 

@@ -355,7 +355,7 @@ const detail = (k) => {
     case 'update': return G2([row({t:'FluidOS 0.1.0',v:'Up to date'}),row({t:'Last checked',v:'Today, 9:41'})])+`<div style="display:flex;gap:.6em;margin:-.4em 0 1.2em"><button class="pbtn" data-act="toast" data-msg="No update available. You are on the latest Stable release.">Check for updates</button></div>`+
       H('Automatic updates')+SG('auto',[['notify','Notify me'],['download','Download, then ask'],['off','Manual']])+H('Channel')+SG('chan',[['stable','Stable'],['beta','Beta']])+
       G2([row({t:'Verification',v:'Matches the official FluidOS key'}),row({t:'Roll back to the previous version',chev:1})],'Updates install to the other system slot. If the device does not start after an update, it goes back to the previous version by itself.');
-    case 'about': return G2([row({t:'Name',v:esc(FNI.name)}),row({t:'Model',v:esc(FNI.model)}),row({t:'Processor',v:esc(FNI.cpu)}),row({t:'Memory',v:esc(FNI.mem)}),row({t:'Graphics',v:esc(FNI.gpu)}),row({t:'FluidOS',v:'0.3 preview · '+esc(FNI.os)}),row({t:'Kernel',v:esc(FNI.kernel)}),row({t:'Android container',v:esc(FNI.android)}),row({t:'Copy diagnostics (no personal data)',chev:1})]);
+    case 'about': return G2([row({t:'Name',v:esc(FNI.name)}),row({t:'Model',v:esc(FNI.model)}),row({t:'Processor',v:esc(FNI.cpu)}),row({t:'Memory',v:esc(FNI.mem)}),row({t:'Graphics',v:esc(FNI.gpu)}),row({t:'FluidOS',v:'0.3 preview'+(FNI.build?' · build '+esc(FNI.build):'')+' · '+esc(FNI.os)}),row({t:'Kernel',v:esc(FNI.kernel)}),row({t:'Android container',v:esc(FNI.android)}),row({t:'Copy diagnostics (no personal data)',chev:1})]);
     case 'bridges': return bridgesBody();
     case 'appstyle': return appStyleBody();
     default: { if (NETSUB[k]) return NETSUB[k](); if (k.startsWith('hs_') && CZ[k.slice(3)]) return czPrev(k.slice(3)) + CZ[k.slice(3)](); const r = stFind(k); return G2([row({t:(r?r[1]:'')+' options',v:'In a later mockup'})]); }
@@ -1068,7 +1068,7 @@ const desktop = (d) => {
 };
 
 /* ---------- launcher, window stack, app info, icons, widgets, games ---------- */
-const launchHTML = () => { const q = S.lq.toLowerCase(), f = form();
+let launchHTML = () => { const q = S.lq.toLowerCase(), f = form();
   return `<div class="ovl ${f==='desktop'?'clear':''}" data-act="close"></div><div class="launch" role="dialog" aria-label="All apps"><label class="sfield">${ic('search')}<input id="lq" placeholder="Search apps, files and settings" value="${esc(S.lq)}" autocomplete="off"></label><div class="lgrid" id="lgrid">${launchBody(q)}</div><div class="hdr">Recent files</div>${FILES.Recents.map(x=>`<button class="row" data-act="gofile" data-loc="Recents" data-v="${esc(x[0])}"><span class="sq" style="background:linear-gradient(150deg,${x[2]},${x[3]})">${ic(x[1])}</span><span class="t">${esc(x[0])}</span><span class="v">${x[6]}</span></button>`).join('')}<div class="lfoot"><span class="av" style="background:linear-gradient(135deg,#5ac8fa,#5e5ce6);width:2em;height:2em;font-size:.8em">${esc(FNI.initials)}</span><span style="flex:1">${esc(FNI.user)}</span><button data-act="lockme" aria-label="Lock">${ic('lock')}</button><button data-act="power" aria-label="Power">${ic('upd')}</button></div></div>`; };
 const wstackHTML = () => { const ws = [...S.wins].sort((a,b)=>b.z-a.z);
   return `<div class="ovl clear" data-act="close"></div><div class="wstackp" role="dialog" aria-label="Open windows"><div class="hdr">Open windows</div>${ws.map(w=>`<div class="wsr">${icon(w.app)}<button class="t" data-act="open" data-app="${w.app}"><b>${A[w.app].n}</b><small>${w.min?'Minimised':'On screen'}</small></button><button class="ib" data-act="wfull" data-app="${w.app}" aria-label="Full screen">${ic('full')}</button><button class="ib" data-act="wclose" data-app="${w.app}" aria-label="Close ${A[w.app].n}">${ic('x')}</button></div>`).join('')||'<p class="note" style="margin:0">No open windows. Open an app and it appears here.</p>'}<div class="wsa"><button data-act="wtile">${ic('splt')} Tile</button><button data-act="wminall">${ic('min')} Minimise all</button><button data-act="tg" data-k="pcmode">${ic('pc')} PC mode</button><button data-act="pwin">${ic('full')} Full screen</button></div></div>`; };
@@ -1805,7 +1805,7 @@ dev.addEventListener('pointercancel', () => { if (pdrag) { pdrag.el.style.scroll
 setInterval(() => { if (!document.hidden && !drag && !dev.querySelector('input:focus,textarea:focus')) { const tn = timeStr(); dev.querySelectorAll('.sb>.l, .lk-time, .clockb b').forEach(el=>{ if (el.classList.contains('l')) el.firstChild.textContent = tn; else el.textContent = tn; }); } }, 15000);
 render();
 
-/* ---- FluidOS native layer (native.js, native-apps.js, native-touch.js, native-widgets.js) ---- */
+/* ---- FluidOS native layer (native.js, native-apps.js, native-touch.js, native-widgets.js, native-start.js) ---- */
 (() => {
 /* FluidOS native layer, part 1: turns the shell mockup into the real session shell.
    Full screen at the real screen size, real Files, Terminal, System Monitor, power, and the
@@ -1849,7 +1849,7 @@ render();
   const fillInfo = (i) => {
     Object.assign(FNI, {name:i.hostname, model:i.model || 'This computer', cpu:`${i.cpu} · ${i.cores} cores`, mem:`${gb(i.mem_total)} GB`, gpu:i.gpu || '—',
       os:`${i.os}${i.live ? ' · live session' : ''}`, kernel:i.kernel, memT:+gb(i.mem_total), memU:+gb(i.mem_total - i.mem_avail), user:i.user === 'fluid' ? 'FluidOS user' : i.user,
-      initials:(i.user || 'Me').slice(0, 2).toUpperCase(), net:i.net, home:i.home, battery:i.battery, uptime:i.uptime});
+      initials:(i.user || 'Me').slice(0, 2).toUpperCase(), net:i.net, home:i.home, battery:i.battery, uptime:i.uptime, build:i.build || ""});
   };
   const home = () => FNI.home || '/home/fluid';
   const remapPlaces = () => {
@@ -2012,7 +2012,7 @@ render();
     if (th) mountTerm(th);
     H.classList.toggle('locked', !!S.locked);
     try { syncInput(); syncSettings(); } catch (e) { /* not set up yet */ }
-    if (!S.locked && !welcomed) { welcomed = true; setTimeout(() => notify({id:'fwelcome', app:'settings', t:'Welcome to FluidOS 0.3', b:form() === 'desktop' ? 'Every app here is a real app. Get more in the Store: Flathub, GitHub, Ubuntu packages and Android.' : 'Swipe down from the top for controls, up from the bottom to go home, in from the side to go back.', time:'now', acts:[]}), 900); }
+    if (!S.locked && !welcomed) { welcomed = true; setTimeout(() => notify({id:'fwelcome', app:'settings', t:'Welcome to FluidOS 0.3' + (FNI.build ? ' · build ' + FNI.build.slice(0, 10) : ''), b:form() === 'desktop' ? 'Every app here is a real app. Get more in the Store: Flathub, GitHub, Ubuntu packages and Android.' : 'Swipe down from the top for controls, up from the bottom to go home, in from the side to go back.', time:'now', acts:[]}), 900); }
     try { afterRender(); } catch (e) { /* set up later */ }
   };
 
@@ -2094,7 +2094,7 @@ render();
   /* ---------- the app catalog: every built-in app is a real app or is gone ---------- */
   // Built-in names that a real Linux app now fills (desktop file id)
   // Dan's own Fluid apps (github.com/Lin8x) come first; a GNOME app fills in if one is missing
-  const OWN = {gallery:'FluidGallery', library:'FluidLibrary', messages:'io.github.Lin8x.FluidMessages', transfer:'io.github.lin8x.fluidtransfer',
+  const OWN = {gallery:'FluidGallery', library:'FluidLibrary', messages:'io.github.Lin8x.FluidMessages', transfer:'io.github.lin8x.fluidtransfer', music:'FluidMusic', camera:'io.github.lin8x.fluidcamera',
     budget:'FluidBudgeting', seccenter:'FluidNettest'};
   const REAL = {camera:'org.gnome.Snapshot', gallery:'org.gnome.Shotwell', music:'org.gnome.Lollypop', browser:'org.gnome.Epiphany', mail:'org.gnome.Geary',
     calendar:'org.gnome.Calendar', clock:'org.gnome.clocks', weather:'org.gnome.Weather', maps:'org.gnome.Maps', phone:'org.gnome.Calls', messages:'sm.puri.Chatty',
@@ -2130,7 +2130,7 @@ render();
     const inst = FLUIDAPPS.slice();
     [...new Set([...Object.keys(OWN), ...Object.keys(REAL)])].forEach(id => {
       const own = byId[OWN[id]], did = own ? OWN[id] : REAL[id], a = byId[did]; if (!a) { A[id].gone = true; return; }
-      Object.assign(A[id], {n:FRIENDLY[id] || a.name, img:a.icon, src:own ? 'FluidOS' : 'Linux', real:'x:' + did, gone:false, desc:a.name});
+      Object.assign(A[id], {n:own ? a.name.replace(/ Web$/, '') : FRIENDLY[id] || a.name, img:a.icon, src:own ? 'FluidOS' : 'Linux', real:'x:' + did, gone:false, desc:a.name});
       ALIAS[id] = 'x:' + did; RALIAS['x:' + did] = id; inst.push(id);
     });
     list.forEach(a => {
@@ -2144,7 +2144,7 @@ render();
     const x = id => byId[id] ? 'x:' + id : null;
     setList(DESKDOCK, pick(['files', 'store', 'browser', 'mail', 'music', 'calendar', 'notes', x('org.gnome.TextEditor'), x('org.gnome.Calculator'), 'terminal', 'settings']));
     setList(DOCK_M, pick(['phone', 'browser', 'messages', 'camera']).concat(pick(['music', 'files', 'store'])).slice(0, 4));
-    setList(PAGE1, pick(['calendar', 'gallery', 'camera', 'mail', 'clock', 'weather', 'maps', 'notes', 'settings', 'store', 'files', 'music', 'library', 'budget', 'transfer', 'seccenter', 'tasks', 'terminal', 'monitor', x('fluidos-powershell')]));
+    setList(PAGE1, pick(['calendar', 'gallery', 'camera', 'mail', 'clock', 'weather', 'maps', 'notes', 'settings', 'store', 'files', 'music', 'library', 'budget', 'transfer', 'seccenter', x('io.github.lin8x.fluidlink'), 'tasks', 'terminal', 'monitor', x('fluidos-powershell')]));
     if (!S.hp.items || S.hp.items.filter(k => !k.startsWith('wid:')).length <= FLUIDAPPS.length) S.hp.items = ['wid:weather', 'wid:cal', ...PAGE1];
     else S.hp.items = S.hp.items.filter(k => k.startsWith('wid:') || S.installed.includes(k));
     render();
@@ -2299,7 +2299,8 @@ render();
     ['Network', 'Internet'], ['Education', 'Learning'], ['Science', 'Science'], ['Utility', 'Tools'], ['System', 'System']];
   const GHFEAT = [['Lin8x/FluidMessages', 'FluidMessages', 'Your texts and chats in one private inbox'], ['Lin8x/FluidGallery', 'FluidGallery', 'Your photos and videos, kept on your devices'],
     ['Lin8x/FluidLibrary', 'FluidLibrary', 'Ebook library and reader'], ['Lin8x/FluidBudgeting', 'FluidBudgeting', 'Private budgeting with no ads or tracking'],
-    ['Lin8x/FluidTransfer', 'FluidTransfer', 'Move and back up anything between phones and computers'], ['Lin8x/FluidNettest', 'FluidNettest', 'Network and security toolkit'],
+    ['Lin8x/FluidFiles', 'FluidFiles', 'Move and back up anything between phones and computers'], ['Lin8x/FluidNettest', 'FluidNettest', 'Network and security toolkit'],
+    ['Lin8x/FluidMusic', 'FluidMusic', 'Your music library and player'], ['Lin8x/FluidLink', 'FluidLink', 'Link your phone and computer'], ['Lin8x/FluidCamera', 'FluidCamera', 'A private, fast camera'],
     ['localsend/localsend', 'LocalSend', 'Send files to nearby phones and computers, no internet needed'], ['obsidianmd/obsidian-releases', 'Obsidian', 'Notes and a personal knowledge base'],
     ['jgraph/drawio-desktop', 'draw.io', 'Diagrams, flowcharts and network maps'], ['laurent22/joplin', 'Joplin', 'Notes and to-dos with sync'], ['upscayl/upscayl', 'Upscayl', 'Make images sharper with AI, offline'],
     ['Heroic-Games-Launcher/HeroicGamesLauncher', 'Heroic Games Launcher', 'Your Epic, GOG and Amazon games'], ['th-ch/youtube-music', 'YouTube Music', 'Desktop app for YouTube Music'],
@@ -3157,6 +3158,75 @@ render();
 
   // Android apps' own widgets need Waydroid to hand them over, which it can't yet: their apps get generated widgets instead
   delete WKIND.android;
+
+/* FluidOS native layer, part 5: the start menu on the desktop layout. Like Windows' or Kali's menu, every app
+   is sorted into categories down the side (from the categories each app declares in its .desktop file), with
+   pinned apps, search, recent files and power at hand, drawn in FluidShell's glass style. Phones and tablets
+   keep their full-screen app library. */
+
+  const SCATS = [
+    ['fluid', 'Fluid apps', 'stack', '#0a84ff'], ['internet', 'Internet', 'globe', '#30b0c7'], ['office', 'Office', 'doc', '#ff9500'],
+    ['graphics', 'Graphics and photos', 'img', '#ff2d55'], ['media', 'Music and video', 'play', '#af52de'], ['games', 'Games', 'pad', '#34c759'],
+    ['dev', 'Development', 'code', '#5e5ce6'], ['security', 'Network and security', 'shield', '#ff3b30'], ['edu', 'Education and science', 'book', '#a2845e'],
+    ['android', 'Android apps', 'droid', '#3ddc84'], ['system', 'System', 'gear', '#8e8e93'], ['utils', 'Accessories', 'box', '#64d2ff']];
+  const OWNCAT = {settings:'system', files:'system', store:'system', terminal:'system', monitor:'system', notes:'office'};
+  const catOf = id => {
+    const a = A[id]; if (!a) return 'utils';
+    if (OWNCAT[id]) return OWNCAT[id];
+    if (a.src === 'Android') return 'android';
+    if (a.src === 'FluidOS') return 'fluid';
+    const r = id.startsWith('x:') ? id : ALIAS[id], info = r && APPS ? APPS.find(x => 'x:' + x.id === r) : null;
+    const c = ';' + ((info && info.cats) || '') + ';', has = (...k) => k.some(x => c.includes(';' + x + ';'));
+    if (has('Game')) return 'games';
+    if (has('Security') || (has('Network') && has('Monitor'))) return 'security';
+    if (has('Development', 'IDE')) return 'dev';
+    if (has('Education', 'Science', 'Math')) return 'edu';
+    if (has('AudioVideo', 'Audio', 'Video', 'Player', 'Music')) return 'media';
+    if (has('Graphics', 'Photography')) return 'graphics';
+    if (has('Network', 'WebBrowser', 'Email', 'Chat', 'InstantMessaging', 'Telephony')) return 'internet';
+    if (has('Office', 'WordProcessor', 'Spreadsheet', 'Calendar', 'ContactManagement', 'Finance', 'Viewer')) return 'office';
+    if (has('System', 'Settings', 'Monitor', 'TerminalEmulator', 'FileManager', 'PackageManager')) return 'system';
+    return 'utils';
+  };
+  const SM = {cat:'pinned', recent:null};
+  const smApps = () => S.installed.filter(instOK).filter(id => !A[id].gone).sort((x, y) => lblOf(x).localeCompare(lblOf(y)));
+  const smRow = id => `<button class="smrow" data-act="open" data-app="${id}">${icon(id)}<span><b>${esc(lblOf(id))}</b>${A[id].desc && !A[id].desc.startsWith(A[id].n) ? `<small>${esc(A[id].desc)}</small>` : ''}</span></button>`;
+  const smTile = id => `<button class="ic smtile" data-act="open" data-app="${id}">${icon(id)}<span class="lbl">${esc(lblOf(id))}</span></button>`;
+  const smBody = q => {
+    const all = smApps();
+    if (q) { const hit = all.filter(id => (lblOf(id) + ' ' + (A[id].desc || '')).toLowerCase().includes(q));
+      return hit.length ? `<div class="smh">Apps</div>${hit.map(smRow).join('')}` : `<p class="note">No apps match “${esc(q)}”. Press Enter to search the Store.</p>`; }
+    if (SM.cat === 'pinned') {
+      const pins = (S.set.smpins && S.set.smpins.length ? S.set.smpins : DESKDOCK).filter(id => all.includes(id));
+      const rec = SM.recent || [];
+      return `<div class="smh">Pinned</div><div class="smgrid">${pins.map(smTile).join('')}</div>`
+        + `<div class="smh">Recent files</div>${rec.length ? rec.map(f => `<button class="smrow" data-act="smfile" data-v="${esc(f.path)}"><span class="sq" style="background:#8e8e93">${ic('doc')}</span><span><b>${esc(f.name)}</b><small>${esc(f.path.replace(/\/[^/]*$/, '').replace(FNI.home || '~', '~'))}</small></span></button>`).join('') : '<p class="note">Files you open show up here.</p>'}`;
+    }
+    const list = SM.cat === 'all' ? all : all.filter(id => catOf(id) === SM.cat);
+    if (SM.cat === 'all') { let last = ''; return list.map(id => { const L = lblOf(id)[0].toUpperCase(), h = L !== last ? `<div class="smh">${esc(L)}</div>` : ''; last = L; return h + smRow(id); }).join(''); }
+    const c = SCATS.find(x => x[0] === SM.cat);
+    return `<div class="smh">${esc(c ? c[1] : '')}</div>${list.map(smRow).join('') || '<p class="note">No apps here yet. Get some in the Store.</p>'}`;
+  };
+  const _launchHTML = launchHTML;
+  launchHTML = () => {
+    if (form() !== 'desktop') return _launchHTML();
+    const q = (S.lq || '').trim().toLowerCase(), all = smApps(), n = k => all.filter(id => catOf(id) === k).length;
+    if (!SM.recent && F.bridge) { SM.recent = []; F.call('recent_files', '', 5).then(r => { SM.recent = r || []; if (S.launcher) partial('#lgrid', launchHTML()); }).catch(() => {}); }
+    const side = [['pinned', 'Pinned', 'pin', '#ff9f0a'], ['all', 'All apps', 'dots9', '#0a84ff'], ...SCATS.filter(([k]) => n(k))];
+    return `<div class="ovl clear" data-act="close"></div><div class="launch smenu" role="dialog" aria-label="Start menu">
+      <label class="sfield">${ic('search')}<input id="lq" placeholder="Search apps" value="${esc(S.lq || '')}" autocomplete="off"></label>
+      <div class="smwrap"><nav class="smside" aria-label="Categories">${side.map(([k, t, g, col]) => `<button class="smcat ${!q && SM.cat === k ? 'on' : ''}" data-act="smcat" data-v="${k}"><span class="sq" style="background:${col}">${ic(g)}</span><span>${esc(t)}</span>${k !== 'pinned' ? `<small>${k === 'all' ? all.length : n(k)}</small>` : ''}</button>`).join('')}</nav>
+      <div class="smmain" id="lgrid">${smBody(q)}</div></div>
+      <div class="smfoot"><span class="av">${esc(FNI.initials || 'Me')}</span><b>${esc(FNI.user || 'You')}</b><span style="flex:1"></span>
+        <button class="ib" data-act="open" data-app="files" aria-label="Files" title="Files">${ic('folder')}</button><button class="ib" data-act="open" data-app="settings" aria-label="Settings" title="Settings">${ic('gear')}</button><button class="ib" data-act="lockme" aria-label="Lock" title="Lock">${ic('lock')}</button><button class="ib" data-act="power" aria-label="Power" title="Power: sleep, restart, shut down">${ic('pc')}</button></div></div>`;
+  };
+  ACT.smcat = b => { SM.cat = b.dataset.v; S.lq = ''; const i = dev.querySelector('#lq'); if (i) i.value = ''; dev.querySelectorAll('.smcat').forEach(x => x.classList.toggle('on', x === b)); partial('#lgrid', launchHTML()); };
+  ACT.smfile = b => { ACT.close(); F.call('open_path', b.dataset.v).catch(e => toast(String(e.message || e))); };
+  // Kali-style: resting the pointer on a category opens it
+  let smHover = null;
+  dev.addEventListener('pointerover', e => { const b = e.target.closest && e.target.closest('.smcat'); if (!b || b.classList.contains('on')) return; clearTimeout(smHover); smHover = setTimeout(() => ACT.smcat(b), 160); });
+  dev.addEventListener('pointerout', e => { if (e.target.closest && e.target.closest('.smcat')) clearTimeout(smHover); });
+  const _launcher = ACT.launcher; ACT.launcher = () => { SM.recent = null; SM.cat = 'pinned'; _launcher(); };
 
 })();
 }

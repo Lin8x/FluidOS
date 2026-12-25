@@ -141,6 +141,7 @@ class Api:
         return {
             "hostname": socket.gethostname(), "user": os.environ.get("USER", "fluid"), "home": HOME,
             "os": osr.get("PRETTY_NAME", "Linux"), "version": osr.get("VERSION_ID", ""),
+            "build": (open("/etc/fluidos-build").read().strip() if os.path.exists("/etc/fluidos-build") else ""),
             "kernel": platform.release(), "cpu": cpu, "cores": os.cpu_count(),
             "mem_total": mem.get("MemTotal", 0) * 1024, "mem_avail": mem.get("MemAvailable", 0) * 1024,
             "disk_total": du.total, "disk_free": du.free, "battery": batt, "gpu": gpu, "model": product,
@@ -362,7 +363,7 @@ class Api:
             fn = a.get_filename() or ""
             src = ("Flatpak" if "/flatpak/" in fn else "GitHub" if (a.get_string("X-FluidOS-Source") or "").startswith("github:")
                    else "Android" if did.startswith("waydroid.") else "System" if fn.startswith(("/usr/local", HOME)) else "Linux")
-            out.append({"id": did, "name": a.get_display_name(), "icon": icon, "cat": cat, "src": src,
+            out.append({"id": did, "name": a.get_display_name(), "icon": icon, "cat": cat, "cats": cats, "src": src,
                         "wmclass": a.get_startup_wm_class() or "", "desc": a.get_description() or "",
                         "exec": os.path.basename(a.get_executable() or ""),
                         "actions": [{"id": x, "name": a.get_action_name(x)} for x in a.list_actions()]})
