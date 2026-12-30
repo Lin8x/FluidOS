@@ -1,55 +1,121 @@
-# FluidOS 0.3 preview
+<div align="center">
 
-FluidOS starts from a USB stick or a virtual machine and logs in by itself. The shell is FluidShell on top of the labwc window manager, so real apps open in real windows. It picks its layout from the screen: the phone layout on a small screen, the tablet layout on a touchscreen with no mouse, and the desktop layout on a PC. You can override it in Settings › Layout and gestures, or in the boot menu.
+# FluidOS
 
-## What's new in 0.3
+**One system for your phone, your tablet and your PC.**
 
-- **The layout picks itself.** A PC screen gets the desktop; a phone-sized screen gets the phone layout. No more phone layout on a PC. It also switches live when you change the resolution, scale or window size: open apps go full screen in the phone and tablet layouts, and get their normal windows and title bar buttons back on the desktop. (labwc carries a small FluidOS patch for this: `image/labwc-0.7.1-reapply-rules.patch`.)
-- **Phone and tablet gestures, like iPhone and Android:**
-  - Swipe up from the bottom bar: go home. Swipe up and hold: recent apps (swipe a card up to close it, or Clear all).
-  - Swipe sideways along the bottom bar: switch to the previous or next app.
-  - Drag down from the top: the controls and notifications panel follows your finger. Drag it back up to close it.
-  - Swipe in from the left or right edge: back (Android style). At an app's first screen, it goes home. The edge width is in Settings › Layout and gestures.
-  - Settings › Layout and gestures can also switch to a three-button bar.
-- **No fake apps.** Every app on the Home Screen, dock and launcher is a real installed app. Where the mockup had a sample app, FluidOS uses a real Linux app:
+A Linux system that looks at the screen it's on and picks the right layout for it.<br>Try it from a USB stick or in a virtual machine. It doesn't touch your disks.
 
-| Mockup app | Real app in 0.3 |
+<a href="https://github.com/Lin8x/FluidOS/releases"><img alt="Latest preview" src="https://img.shields.io/github/v/release/Lin8x/FluidOS?include_prereleases&label=preview&color=3bb85f&style=for-the-badge"></a> <img alt="Status: early preview" src="https://img.shields.io/badge/status-early%20preview-ff9f0a?style=for-the-badge"><br><a href="https://github.com/Lin8x/FluidOS/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads-pre/Lin8x/FluidOS/total?label=downloads&style=flat-square"></a>
+
+<br>
+
+<a href="#installation"><img src="docs/images/get-iso.svg" height="56" alt="Download the ISO file"></a><br><a href="https://github.com/Lin8x/FluidOS/releases"><img src="docs/images/get-releases.svg" height="56" alt="All releases and downloads"></a>
+
+</div>
+
+<br>
+
+<p align="center">
+  <img src="docs/images/card-1.webp" width="32%" alt="A desktop on a PC. Windows, a dock and all your files.">
+  <img src="docs/images/card-2.webp" width="32%" alt="A phone on a phone screen. The same system, with a home screen and swipes.">
+  <img src="docs/images/card-3.webp" width="32%" alt="Your apps come along. Real Linux apps, and nine Fluid apps built in.">
+  <br><sub>FluidOS running in a virtual machine.</sub>
+</p>
+
+**Contents:** [Overview](#what-is-fluidos) · [Features](#features) · [Known limits](#known-limits) · [Installation](#installation) ([Virtual machine](#in-a-virtual-machine) · [Real PC](#on-a-real-pc)) · [Keyboard shortcuts](#keyboard-shortcuts) · [Coming later](#coming-later) · [Why I made this](#why-i-made-this) · [Building from source](#building-from-source) · [How it fits together](#how-it-fits-together)
+
+> [!WARNING]
+> **This is an early preview for trying out.** It runs from memory, so nothing you do is saved after a restart, and there's no installer yet.
+
+<br>
+
+# What is FluidOS?
+
+Your phone, your tablet and your computer do mostly the same things now, and yet each one has its own system, its own store and its own way of going back a page. When you buy one, you also buy the opinions of whoever made it.
+
+FluidOS is a try at having one system for all of them. On a PC you get windows, a dock and a desktop. On a phone-sized screen, the same system gives you a home screen and swipes, and on a tablet, something in between. If you change the size of the screen, it switches while you watch, with your apps still open.
+
+Underneath it's Ubuntu 24.04, so the apps are real Linux apps, and all nine Fluid apps for Linux come with it.
+
+<br>
+
+# Features
+
+- **The layout picks itself,** and you can choose another in **Settings → Layout and gestures** or in the boot menu.
+- **Gestures you already know.** Swipe up to go home, swipe up and hold for recent apps, swipe along the bottom to switch apps, and swipe in from the edge to go back. If you don't like gestures, there's a three-button bar.
+- **A store with several sources:** Flathub, GitHub releases, Android apps from F-Droid (through Waydroid), and Ubuntu packages. It lists every app with where it came from, and updates them.
+- **Widgets for every app.** Weather, calendar, now playing, batteries and system use are built in. An app that has none gets one made from its shortcuts, notifications and recent files. You can also make your own from a web address, a command or a feed.
+- **Icons that match.** Every app's icon gets the same rounded shape, and you can turn that off.
+- **Working settings** for Wi-Fi, Bluetooth, sound, displays, storage, power and accounts, with notifications, quick controls and a lock screen that asks for your password.
+
+<details>
+<summary><b>Which apps come with it</b></summary>
+<br>
+
+| What you get | The app behind it |
 | --- | --- |
 | Settings, Store, Notes, Terminal, System Monitor | Fluid apps (FluidShell) |
-| Files, Messages, Gallery, Library, Budget, Music, Camera, Security Center, Link | Your own Fluid apps from GitHub: FluidFiles, FluidMessages, FluidGallery, FluidLibrary, FluidBudgeting, FluidMusic, FluidCamera, FluidNettest, FluidLink |
+| Files, Messages, Gallery, Library, Budget, Music, Camera, Security Center, Link | FluidFiles, FluidMessages, FluidGallery, FluidLibrary, FluidBudgeting, FluidMusic, FluidCamera, FluidNettest, FluidLink |
 | Browser | GNOME Web |
 | Mail, Calendar, Clock, Weather, Maps | Geary, GNOME Calendar, Clocks, Weather, Maps |
-| Camera, Music, Videos | Snapshot, Lollypop, Celluloid |
+| Videos, plus a second camera and music app | Celluloid, Snapshot, Lollypop |
 | Phone | GNOME Calls (needs a modem) |
 | To Do, Drawing, Writer, Voice memos | Endeavour, Drawing, AbiWord, Sound Recorder |
 | PowerShell | PowerShell 7 in the Fluid Terminal |
 
-  Sample apps with no good Linux match (the made-up chats and so on) were removed.
-- **Your Fluid apps are built in.** The newest Linux release of all nine (FluidFiles, FluidMessages, FluidGallery, FluidLibrary, FluidBudgeting, FluidMusic, FluidCamera, FluidNettest and FluidLink) is installed from your GitHub releases at every build, and the Store updates them from there (Store › Installed › Apps from GitHub). FluidFiles is the file manager; if it can't start (no working graphics, as in a VM without GPU acceleration) the built-in Files opens instead. Shotwell, Foliate and Chatty stay installed as fallbacks.
-- **A Store with real sources:** Flathub (Flatpak), GitHub releases (AppImage, .deb or Flatpak bundles), Android apps from F-Droid through Waydroid, and Ubuntu packages. Installed lists every app with where it came from, and has updates for Flatpak apps, GitHub apps and system packages.
-- **iPhone-style icons for every app.** Every icon sits in the same rounded square, even Linux apps whose icon is round or another shape: square icons fill it, others sit on a tile tinted with their own colour. Turn it off in Settings › Wallpaper and style › Same shape for every icon.
-- **Real widgets** on the Home Screen and the desktop (right-click the desktop › Add widgets, or the + Widget button in Home Screen edit mode). Each one is labelled Native, Generated or Custom:
-  - Native: Weather (Open-Meteo, your city found from your connection or set in Customize), Calendar, Now playing (any media player, with controls), Batteries (this device and Bluetooth devices), This device (CPU, memory, storage).
-  - Generated: any app with no widgets gets them, made from what it really shares: its own shortcuts (.desktop actions), its newest notification, its media player and the files it opened last. "Make one for any app" lets you pick what it shows.
-  - Custom: "From the web or a command" reads a web API (JSON), a command's output or an RSS feed, refreshed every 5, 15 or 60 minutes. Export saves a .fwidget file in Documents.
-  - Every widget can be customized (background, corners, text size, title), and the Home Screen and desktop layout are saved across restarts.
-  - Android apps' own widgets can't be shown yet: Waydroid has no way to hand an Android widget to the Linux side. Android apps get generated widgets instead.
-- **Settings is real:** Wi-Fi (scan, join, forget), Bluetooth (pair, connect), Network, Sound (volume, outputs), Display (resolution, scale), Wallpaper and style, Layout and gestures, Apps (uninstall from any source), Storage, Power, Date and time, Account and password, About.
-- **Real controls and notifications:** Wi-Fi, Bluetooth, airplane mode, dark mode, volume, brightness, now playing (any media player), screenshot. Apps' notifications show as banners and in the panel, with their buttons. Tiles for hardware the machine doesn't have are hidden.
-- **A real lock screen:** if the user has a password, the lock screen asks for it.
-- **Notes** saves to `~/Documents/Notes.md`.
+PowerShell isn't on Flathub, so FluidOS includes Microsoft's own package.
 
-About PowerShell: there is no PowerShell on Flathub (only a request for one), so FluidOS includes Microsoft's own PowerShell package. It updates from Store › Installed › System packages. PowerShell needs a CPU with SSE4.2, so `run-vm.sh` starts QEMU with a modern CPU model.
+</details>
 
-Nothing you do is saved after a restart: it is a live system that runs from memory.
+<br>
 
-## Known limits
+# Known limits
 
-- The Store's online parts (Flathub, GitHub, Android apps, Ubuntu packages) need the internet. They are built against the real services, but the machine that built 0.3 couldn't reach those sites, so your test is their first real one.
-- Android apps: the first time, the Store sets up Waydroid (about 1 GB download). Not tested yet, and Waydroid needs a VM with KVM or a real PC.
-- In a VM without a GPU, the glass blur is off (panels are solid instead).
+- The Store's online parts were built against the real services but have hardly been tested with them.
+- Android apps need a setup of about 1 GB the first time. This isn't tested yet, and needs a real PC or a virtual machine with KVM.
+- Without a graphics card, as in most virtual machines, the glass blur is off and panels are solid. If FluidFiles can't start there, the built-in Files opens.
+- PowerShell needs a processor with SSE4.2.
 
-## Keys (desktop)
+<br>
+
+# Installation
+
+Download the `.iso` file and the `.sha256` file from the newest preview on the [Releases page](https://github.com/Lin8x/FluidOS/releases). The ISO is about 780 MB. Then check that it arrived in one piece:
+
+```sh
+sha256sum -c fluidos-*-amd64.iso.sha256
+```
+
+## In a virtual machine
+
+This is the easiest way to look around. On Ubuntu or Kubuntu:
+
+1. Install QEMU once: `sudo apt install qemu-system-x86`
+2. Get this repository: `git clone https://github.com/Lin8x/FluidOS && cd FluidOS`
+3. Start it with the ISO you downloaded. Change the version if yours is newer:
+
+   ```sh
+   bash run-vm.sh desktop ~/Downloads/fluidos-0.3.1-amd64.iso
+   ```
+
+   Put `phone` or `tablet` where it says `desktop` to see the other layouts.
+4. After about 20 seconds the lock screen appears. It takes longer without KVM. Click or swipe up to unlock.
+
+In the phone layout your mouse is the finger, so click and drag for the gestures. Press **Ctrl+Alt+G** to get the mouse back.
+
+GNOME Boxes and virt-manager work too. Give the machine 4 to 6 GB of memory and the "host-passthrough" CPU.
+
+## On a real PC
+
+1. Write the ISO to a USB stick with [balenaEtcher](https://etcher.balena.io) or [Ventoy](https://www.ventoy.net). This erases the stick.
+2. Turn off Secure Boot, then start the PC from the stick.
+
+Your own disks aren't touched. When you're done, take the stick out and restart.
+
+<br>
+
+# Keyboard shortcuts
 
 | Keys | Does |
 | --- | --- |
@@ -62,37 +128,44 @@ Nothing you do is saved after a restart: it is a live system that runs from memo
 | Super+L | Lock |
 | Super+N | Controls and notifications |
 
-## Try it in a virtual machine (Kubuntu)
+<br>
 
-1. Install QEMU once: `sudo apt install qemu-system-x86`
-2. In this folder, run one of:
-   - `bash run-vm.sh` for a PC-sized screen (desktop layout)
-   - `bash run-vm.sh phone` for a phone-sized screen (phone layout, with gestures)
-   - `bash run-vm.sh tablet` for a tablet-sized screen
+# Coming later
 
-   The first time, it joins the ISO from `iso-parts/` into `fluidos-0.3-amd64.iso` and checks it.
-3. After about 20 seconds (longer without KVM), the lock screen appears. Click or swipe up to unlock.
+1. An installer, so your apps, settings and files are kept.
+2. Testing the Store's online parts on a real connection.
+3. ARM64 and the Pixel 7, through Halium.
 
-In the phone VM the mouse is your finger: click and drag for the gestures. Press Ctrl+Alt+G to get the mouse back.
+<br>
 
-GNOME Boxes and virt-manager also work: make a new VM from the ISO with 4 to 6 GB of memory and the "host-passthrough" CPU.
+# Why I made this
 
-## Try it on a real PC
+An app can only do what the system under it allows, and every system has an opinion about that. I wanted to see what it would be like if the whole thing was yours, from the home screen down.
 
-Write the ISO to a USB stick with `sudo dd if=fluidos-0.3-amd64.iso of=/dev/sdX bs=4M status=progress` (check the device name with `lsblk` first: this erases the stick), or with Ventoy or balenaEtcher. Turn Secure Boot off, then boot from the stick. Your own disks are not touched. The boot menu has automatic layout (default), always phone, always tablet, and safe graphics.
+In 2022 a man told Tim Cook that he couldn't send his mum certain videos, because he had an iPhone and she didn't, and asked if Apple would fix it. Cook's answer was ["Buy your mom an iPhone."](https://www.npr.org/2022/09/08/1121756012/iphone-android-text-message-green-blue-tim-cook) Apple had already talked about this in private. Years before, one of its executives [wrote in an email](https://www.theverge.com/2021/4/9/22375128/apple-imessage-android-eddy-cue-emails-epic-deposition) that putting iMessage on Android would make it easier for iPhone families to give their kids Android phones. The green bubble was a decision, and it sells iPhones.
 
-## Build it yourself
+Samsung does its own version of this. It ran ads making fun of Apple for taking away the headphone jack, and when it took away its own, it [quietly took the ads down](https://appleinsider.com/articles/19/08/08/samsung-removes-ads-mocking-apple-after-removing-headphone-jack).
 
-On Ubuntu 24.04 or Kubuntu, as root:
+After a while you see it everywhere. Your phone or your app won't do some ordinary thing, and you assume it must be hard. Usually it isn't. Somebody worked out that they'd make more money if you couldn't. That bothers me, because tech is the one place where a person with an idea can make almost anything, and most people only ever get to see the fences. You should have some of that freedom too.
 
-```
+So I want there to be free, open source versions of the apps we use every day. They should be safe, with all the code out in the open so anyone can check it. You should be able to back them up, and they should feel good enough that you'd put them on your mum's phone. I build them with AI because that's the quickest way for me to get an app to that point, keep it free, and still add the things people ask for. If something is missing or broken, [tell me](https://github.com/Lin8x/FluidOS/issues).
+
+If you'd like to help me keep going, you can [support me on PayPal](https://paypal.me/parprogrammer) (@parprogrammer). The apps stay free either way.
+
+<br>
+
+# Building from source
+
+On Ubuntu 24.04 or Kubuntu:
+
+```sh
 sudo apt install debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools gcc libwayland-dev
-sudo image/build-iso.sh ../mockups/shell out
+sudo image/build-iso.sh PATH_TO_SHELL_MOCKUP out
 ```
 
-It downloads Ubuntu 24.04 packages and the apps, builds the system in `/tmp/fluidos-build` and writes `out/fluidos-0.3-amd64.iso` (about 630 MB).
+It downloads Ubuntu and the apps, builds the system in `/tmp/fluidos-build` and writes the ISO to `out/`. The first path is the folder with the shell mockup the interface is made from, which isn't in this repository yet.
 
-## How it fits together
+# How it fits together
 
 - `fluidshell/fluidshell.py`: the shell host, a WebKitGTK window with a local bridge to the system: files, apps, windows, Wi-Fi (NetworkManager), Bluetooth, sound (PipeWire), displays, the Store back ends (flatpak, the GitHub API, apt, Waydroid) and a notification server. It runs in one of four modes:
   - `background`: the wallpaper and Home Screen, below every window.
@@ -103,9 +176,3 @@ It downloads Ubuntu 24.04 packages and the apps, builds the system in `/tmp/flui
 - `session/`: labwc settings, the FluidOS window theme and `fluidctl`, which keyboard shortcuts use to reach the shell.
 - `shell/`: the shell UI. `tools/build-shell.py` copies the mockup in, patches a few lines and adds `native.js` (the real system), `native-apps.js` (real apps, Store, Settings, controls, notifications) and `native-touch.js` (layouts, gestures, app switcher).
 - `image/`: the ISO. Ubuntu 24.04 base, labwc, casper live boot and GRUB.
-
-## Next steps
-
-1. An installer, so apps, settings and files are kept.
-2. Test the online parts (Flathub, GitHub, Waydroid) on a real connection and fix what turns up.
-3. ARM64 and the Pixel 7 through Halium.
