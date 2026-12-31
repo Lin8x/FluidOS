@@ -42,12 +42,38 @@ Underneath it's Ubuntu 24.04, so the apps are real Linux apps, and all nine Flui
 
 # Features
 
+
+<p align="center">
+  <img src="docs/images/how-it-works.svg" width="600" alt="The same system changes shape: a desktop with windows and a dock becomes a tablet, then a phone. The open note stays the same.">
+</p>
+
+<table>
+<tr>
+<td width="50%" valign="top"><h3>📐 It fits your screen</h3>PC, tablet or phone.</td>
+<td width="50%" valign="top"><h3>👆 Swipes you know</h3>Up for home, in from the side to go back.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><h3>🛍️ One store</h3>Many places to get apps, in one list.</td>
+<td width="50%" valign="top"><h3>🧩 Widgets for every app</h3>Or make your own.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><h3>🎨 Matching icons</h3>Every app gets the same neat shape.</td>
+<td width="50%" valign="top"><h3>⚙️ Settings that work</h3>Wi-Fi, sound, screens and more.</td>
+</tr>
+</table>
+
+<details>
+<summary><b>See every feature</b></summary>
+<br>
+
 - **The layout picks itself,** and you can choose another in **Settings → Layout and gestures** or in the boot menu.
 - **Gestures you already know.** Swipe up to go home, swipe up and hold for recent apps, swipe along the bottom to switch apps, and swipe in from the edge to go back. If you don't like gestures, there's a three-button bar.
 - **A store with several sources:** Flathub, GitHub releases, Android apps from F-Droid (through Waydroid), and Ubuntu packages. It lists every app with where it came from, and updates them.
 - **Widgets for every app.** Weather, calendar, now playing, batteries and system use are built in. An app that has none gets one made from its shortcuts, notifications and recent files. You can also make your own from a web address, a command or a feed.
 - **Icons that match.** Every app's icon gets the same rounded shape, and you can turn that off.
 - **Working settings** for Wi-Fi, Bluetooth, sound, displays, storage, power and accounts, with notifications, quick controls and a lock screen that asks for your password.
+
+</details>
 
 <details>
 <summary><b>Which apps come with it</b></summary>
